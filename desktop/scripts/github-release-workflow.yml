@@ -1,0 +1,49 @@
+name: Build Windows Installers and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build Windows Setup Wizards (Online + Full Offline)
+        shell: pwsh
+        run: ./desktop/scripts/package_installers.ps1
+
+      - name: Upload Layout Verification Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-wizard-screenshots
+          path: desktop/build/shots
+          if-no-files-found: warn
+
+      - name: Publish GitHub Release v1.0.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v1.0.0"
+          $online = "desktop/build/release/LiveScreenTranslator-Setup.exe"
+          $offline = "desktop/build/release/LiveScreenTranslator-Offline-Setup.exe"
+          $manifest = "desktop/build/release/manifest.json"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $online $offline $manifest --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag $online $offline $manifest --target $env:GITHUB_SHA --title "LiveScreenTranslator 1.0.0" --notes "אשף התקנה בעברית ל-Windows (גרסה רגילה + חבילת אופליין מלאה ללא אינטרנט)." --repo $env:GITHUB_REPOSITORY
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Release publish failed" }

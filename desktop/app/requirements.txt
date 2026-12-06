@@ -1,0 +1,15 @@
+PyQt6
+pynput
+mss
+requests
+Pillow
+numpy
+ctranslate2
+sentencepiece
+winrt-runtime
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+winrt-Windows.Globalization
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Media.Ocr
+winrt-Windows.Storage.Streams
