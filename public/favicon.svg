@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#14d8c4" />
-      <stop offset="55%" stop-color="#3898ff" />
-      <stop offset="100%" stop-color="#14d8c4" />
+    <linearGradient id="bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22252d" />
+      <stop offset="100%" stop-color="#14161b" />
     </linearGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#152238" />
-      <stop offset="100%" stop-color="#0b1322" />
+    <linearGradient id="rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2ca69c" />
+      <stop offset="50%" stop-color="#2d323d" />
+      <stop offset="100%" stop-color="#245a98" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)" stroke="url(#ring)" stroke-width="3.5" />
-  <text x="32" y="43" text-anchor="middle" font-family="Segoe UI, Rubik, Arial, sans-serif" font-size="32" font-weight="700" fill="#2ee3d0">ת</text>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bg)" stroke="url(#rim)" stroke-width="2" />
+  <text x="32" y="34" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-style="italic" font-size="18" fill="#dfe4ec">Yos!</text>
+  <text x="32" y="49" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="8.5" fill="#9ca6b6">Translate</text>
 </svg>

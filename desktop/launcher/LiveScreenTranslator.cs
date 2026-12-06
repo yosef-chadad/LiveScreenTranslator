@@ -185,8 +185,8 @@ namespace LiveScreenTranslatorLauncher
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(S(680), S(500));
-            BackColor = Color.FromArgb(13, 21, 35);
-            ForeColor = Color.FromArgb(240, 246, 255);
+            BackColor = Color.FromArgb(18, 20, 24);
+            ForeColor = Color.FromArgb(242, 244, 248);
             Font = new Font("Segoe UI", 10f);
 
             string icoPath = Path.Combine(baseDir, "assets", "icon.ico");
@@ -195,13 +195,27 @@ namespace LiveScreenTranslatorLauncher
                 try { Icon = new Icon(icoPath); } catch { }
             }
 
+            string pngPath = Path.Combine(baseDir, "assets", "icon.png");
+            if (File.Exists(pngPath))
+            {
+                var logoPic = new PictureBox
+                {
+                    Location = new Point(S(32), S(16)),
+                    Size = new Size(S(165), S(48)),
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    BackColor = Color.Transparent,
+                    Image = Image.FromFile(pngPath)
+                };
+                Controls.Add(logoPic);
+            }
+
             var title = new Label
             {
-                Text = "מדריך שימוש מהיר — YosTranslate",
-                Font = new Font("Segoe UI", 15f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(20, 216, 196),
-                Location = new Point(S(32), S(24)),
-                Size = new Size(S(616), S(36)),
+                Text = "מדריך שימוש מהיר — YosTranslate!",
+                Font = new Font("Segoe UI", 14.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(62, 186, 176),
+                Location = new Point(S(210), S(24)),
+                Size = new Size(S(438), S(36)),
                 TextAlign = ContentAlignment.MiddleRight
             };
             Controls.Add(title);
@@ -210,9 +224,9 @@ namespace LiveScreenTranslatorLauncher
             {
                 Text = "התוכנה פועלת כעת ברקע. להפעלה או להפסקה של התרגום החי על המסך בכל עת,\nלחצו במקביל על Ctrl הימני ועל מקש חץ שמאלה (←) בצד הימני של המקלדת.\nלחיצה נוספת תכבה את התרגום באופן מיידי.",
                 Font = new Font("Segoe UI", 10f),
-                ForeColor = Color.FromArgb(198, 213, 232),
-                Location = new Point(S(32), S(68)),
-                Size = new Size(S(616), S(72)),
+                ForeColor = Color.FromArgb(190, 198, 210),
+                Location = new Point(S(32), S(72)),
+                Size = new Size(S(616), S(70)),
                 TextAlign = ContentAlignment.TopRight
             };
             Controls.Add(desc);
@@ -222,7 +236,7 @@ namespace LiveScreenTranslatorLauncher
                 Location = new Point(S(40), S(150)),
                 Size = new Size(S(600), S(268)),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.FromArgb(14, 23, 38),
+                BackColor = Color.FromArgb(22, 25, 30),
                 BorderStyle = BorderStyle.None
             };
             string gifPath = Path.Combine(baseDir, "assets", "guide.gif");
@@ -238,8 +252,8 @@ namespace LiveScreenTranslatorLauncher
                 Location = new Point(S(32), S(438)),
                 Size = new Size(S(210), S(42)),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(20, 216, 196),
-                ForeColor = Color.FromArgb(9, 17, 28),
+                BackColor = Color.FromArgb(42, 168, 158),
+                ForeColor = Color.FromArgb(245, 248, 250),
                 Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };

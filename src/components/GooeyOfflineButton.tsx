@@ -60,6 +60,7 @@ export function GooeyOfflineButton({ href, sizeLabel, fullWidth = false }: Gooey
       className={`gooey-btn is-${phase} ${fullWidth ? 'is-full' : ''}`}
       aria-live="polite"
     >
+      <span className="btn-beam-ring btn-beam-ring--blue" aria-hidden="true" />
       <span
         className="gooey-fill"
         style={{ transform: `scaleX(${phase === 'idle' ? 0 : pct / 100})` }}

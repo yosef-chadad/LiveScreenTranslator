@@ -1,63 +1,66 @@
-import { useEffect, useRef, useState } from 'react';
-import { MotionConfig, motion, useInView, useScroll, useTransform } from 'motion/react';
+import { useEffect, useRef, useState } from "react";
+import { MotionConfig, motion, useInView } from "motion/react";
 import {
-  BarChart3,
-  CheckCircle2,
+  Check,
   Download,
-  FolderCog,
+  HardDrive,
   Keyboard,
-  Layers,
-  LayoutDashboard,
   Menu,
-  Search,
-  Settings,
   ShieldCheck,
-  Users,
+  Sparkles,
+  WifiOff,
   X,
-} from 'lucide-react';
-import { BeforeAfterSlider } from './components/BeforeAfterSlider';
-import { GooeyOfflineButton } from './components/GooeyOfflineButton';
-import { InteractiveWaysDemo } from './components/InteractiveWaysDemo';
-import { LightStreamsCanvas } from './components/LightStreamsCanvas';
-import { RadialShareMenu } from './components/RadialShareMenu';
-import { VenomButton } from './components/VenomButton';
+} from "lucide-react";
+import { TechDotWaveCanvas } from "./components/TechDotWaveCanvas";
+import { YosTranslateLogo } from "./components/YosTranslateLogo";
+import { SnapSweepHeadline } from "./components/SnapSweepHeadline";
+import { VenomButton } from "./components/VenomButton";
+import { GooeyOfflineButton } from "./components/GooeyOfflineButton";
+import { RadialShareMenu } from "./components/RadialShareMenu";
+import { InteractiveWaysDemo } from "./components/InteractiveWaysDemo";
+import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 
-const REPO_SLUG = 'yosef-chadad/LiveScreenTranslator';
-const SITE_URL = 'https://live-screen-translator-alpha.vercel.app';
-const ONLINE_URL = `https://github.com/${REPO_SLUG}/releases/latest/download/YosTranslate-Setup.exe`;
-const OFFLINE_URL = `https://github.com/${REPO_SLUG}/releases/latest/download/YosTranslate-Offline-Setup.exe`;
+const ONLINE_URL =
+  "https://github.com/yosef-chadad/LiveScreenTranslator/releases/download/v1.1.0/YosTranslate-Setup.exe";
+const OFFLINE_URL =
+  "https://github.com/yosef-chadad/LiveScreenTranslator/releases/download/v1.1.0/YosTranslate-Offline-Setup.exe";
+const GITHUB_URL = "https://github.com/yosef-chadad/LiveScreenTranslator";
 
-function CountStat({ target, suffix = '', label, sub }: { target: number; suffix?: string; label: string; sub: string }) {
+function CountStat({
+  target,
+  suffix = "",
+  label,
+  sub,
+}: {
+  target: number;
+  suffix?: string;
+  label: string;
+  sub: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
   const [val, setVal] = useState(0);
 
   useEffect(() => {
-    if (!inView) return;
-    if (target === 0) {
-      setVal(0);
-      return;
-    }
-    let start = 0;
-    const duration = 850;
-    const t0 = performance.now();
+    if (!isInView) return;
     let raf = 0;
+    const start = performance.now();
+    const duration = 950;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      start = Math.round(eased * target);
-      setVal(start);
-      if (p < 1) raf = requestAnimationFrame(tick);
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, target]);
+  }, [isInView, target]);
 
   return (
-    <div ref={ref} className="stat-item">
-      <div className="stat-val tabular" dir="ltr">
+    <div ref={ref} className="stat-card corner-accent">
+      <div className="stat-value">
         {val}
-        {suffix}
+        {suffix && <span className="stat-suffix">{suffix}</span>}
       </div>
       <div className="stat-label">{label}</div>
       <div className="stat-sub">{sub}</div>
@@ -65,540 +68,539 @@ function CountStat({ target, suffix = '', label, sub }: { target: number; suffix
   );
 }
 
-const NAV_ITEMS = [
-  { icon: LayoutDashboard, en: 'Overview', he: 'סקירה כללית', current: true },
-  { icon: Layers, en: 'Deployments', he: 'פריסות מערכת' },
-  { icon: BarChart3, en: 'Analytics', he: 'נתוני שימוש' },
-  { icon: FolderCog, en: 'Environment', he: 'משתני סביבה' },
-  { icon: Users, en: 'Team Access', he: 'הרשאות צוות' },
-  { icon: Settings, en: 'Settings', he: 'הגדרות חשבון' },
+const STUDIO_ROWS = [
+  {
+    en: "Production Workspace & Service Health",
+    he: "סביבת העבודה הראשית ומצב השירותים",
+  },
+  {
+    en: "Regional Edge Gateway  •  Operational",
+    he: "שער הרשת המקומי  •  פעיל ותקין",
+  },
+  {
+    en: "Local Model Cache  •  Loaded in RAM",
+    he: "זיכרון מודל מקומי  •  טעון ומוכן לעבודה",
+  },
+  {
+    en: "Background Capture  •  Right Ctrl + ←",
+    he: "לכידת מסך ברקע  •  Right Ctrl + ←",
+  },
 ];
 
-const APP_ROWS = [
-  { en: 'Update offline neural OCR model path', he: 'עדכון נתיב מודל זיהוי הטקסט האופליין', stEn: 'Ready', stHe: 'מוכן', tmEn: '2m ago', tmHe: 'לפני 2 דק׳' },
-  { en: 'Improve scrolling frame rate stability', he: 'שיפור יציבות קצב הפריימים בגלילה', stEn: 'Ready', stHe: 'מוכן', tmEn: '18m ago', tmHe: 'לפני 18 דק׳' },
-  { en: 'Add Windows startup shortcut option', he: 'הוספת אפשרות הפעלה אוטומטית בווינדוס', stEn: 'Verified', stHe: 'מאומת', tmEn: '1h ago', tmHe: 'לפני שעה' },
-  { en: 'Configure local disk translation cache', he: 'הגדרת מטמון תרגום מהיר בדיסק המקומי', stEn: 'Active', stHe: 'פעיל', tmEn: 'Yesterday', tmHe: 'אתמול' },
-];
-
-const formatMb = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
-
-export default function App() {
+export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [translated, setTranslated] = useState(true);
-  const [onlineSize, setOnlineSize] = useState('76 MB');
-  const [offlineSize, setOfflineSize] = useState('640 MB');
-
-  const { scrollYProgress } = useScroll();
-  const stageScale = useTransform(scrollYProgress, [0, 0.18], [0.97, 1.0]);
-  const stageY = useTransform(scrollYProgress, [0, 0.25], [0, -18]);
+  const [studioHe, setStudioHe] = useState(true);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [releaseSizes, setReleaseSizes] = useState({
+    online: "76 MB",
+    offline: "640 MB",
+  });
 
   useEffect(() => {
-    fetch(`https://api.github.com/repos/${REPO_SLUG}/releases/latest`)
-      .then((res) => (res.ok ? res.json() : null))
+    fetch(
+      "https://api.github.com/repos/yosef-chadad/LiveScreenTranslator/releases/tags/v1.1.0"
+    )
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data?.assets) return;
-        const onAsset = data.assets.find(
-          (a: { name: string; size: number }) =>
-            a.name === 'YosTranslate-Setup.exe' || a.name === 'LiveScreenTranslator-Setup.exe'
+        const on = data.assets.find((a: { name: string }) =>
+          a.name.includes("YosTranslate-Setup.exe")
         );
-        const offAsset = data.assets.find(
-          (a: { name: string; size: number }) =>
-            a.name === 'YosTranslate-Offline-Setup.exe' || a.name === 'LiveScreenTranslator-Offline-Setup.exe'
+        const off = data.assets.find((a: { name: string }) =>
+          a.name.includes("YosTranslate-Offline-Setup.exe")
         );
-        if (onAsset?.size) setOnlineSize(formatMb(onAsset.size));
-        if (offAsset?.size) setOfflineSize(formatMb(offAsset.size));
+        if (on?.size || off?.size) {
+          setReleaseSizes({
+            online: on?.size
+              ? `${Math.round(on.size / 1048576)} MB`
+              : "76 MB",
+            offline: off?.size
+              ? `${Math.round(off.size / 1048576)} MB`
+              : "640 MB",
+          });
+        }
       })
       .catch(() => {});
   }, []);
 
+  const faqs = [
+    {
+      q: "איך מתחילים ומפסיקים את התרגום?",
+      a: "לוחצים יחד על מקש Ctrl הימני ועל חץ שמאלה (←). מסגרת דקה נדלקת מסביב למסך והטקסט באנגלית מתורגם בעדינות מעליו. לחיצה נוספת על אותם שני מקשים מכבה הכול מיד.",
+    },
+    {
+      q: "מה ההבדל בין ההתקנה הרגילה לחבילת האופליין המלאה?",
+      a: "אשף ההתקנה הרגיל (76 MB) מתקין את התוכנה ומוריד את מודל השפה המקומי פעם אחת בהתקנה. חבילת האופליין (640 MB) כוללת כבר את כל המודל בפנים — מורידים לדיסק און קי, מעבירים למחשב בלי אינטרנט ומתקינים ישירות.",
+    },
+    {
+      q: "האם המידע על המסך שלי נשלח לשרת כלשהו?",
+      a: "לא. זיהוי הטקסט רץ דרך מנוע ה-OCR המובנה של Windows, והתרגום לעברית רץ במודל NLLB-200 שנשמר בתיקייה המקומית של המחשב. אין שרת ענן, אין חיבור API ואין חשבון משתמש.",
+    },
+    {
+      q: "אפשר להמשיך ללחוץ על כפתורים ולגלול בזמן שהתרגום פועל?",
+      a: "כן. השכבה שמציגה את העברית שקופה לאירועי עכבר ומקלדת, כך שלחיצות עוברות ישר לחלון שמתחתיה, ובזמן גלילה התרגום עוקב בקצב של עד 60 FPS.",
+    },
+  ];
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="page-root">
-        {/* Flowing Google-AI Style Turquoise & Electric Blue Light Streams */}
-        <LightStreamsCanvas />
-        <div className="tech-grid-bg" aria-hidden="true" />
+      <div className="site-root">
+        <TechDotWaveCanvas />
 
-        {/* Scroll-Driven Light Beam Bar */}
-        <div className="scroll-beam-track" aria-hidden="true">
-          <motion.div className="scroll-beam-fill" style={{ scaleX: scrollYProgress }} />
-        </div>
+        {/* Header */}
+        <header className="nav-shell">
+          <nav className="nav-pill corner-accent" aria-label="ניווט ראשי">
+            <a href="#top" className="nav-brand" aria-label="YosTranslate!">
+              <YosTranslateLogo variant="nav" />
+            </a>
 
-        {/* ==================== Translucent Header ==================== */}
-        <header className="site-header">
-          <div className="container">
-            <div className="header-bar">
-              <a href="#" className="brand" aria-label="YosTranslate">
-                <span className="brand-mark" aria-hidden="true">
-                  ת
+            <div className="nav-links">
+              <a href="#ways">איך זה עובד</a>
+              <a href="#ba">לפני ואחרי</a>
+              <a href="#guide">הדמיית מקשים</a>
+              <a href="#download">גרסאות להורדה</a>
+              <a href="#faq">שאלות נפוצות</a>
+            </div>
+
+            <div className="nav-actions">
+              <a href="#download" className="nav-cta-btn">
+                <span className="btn-beam-ring" aria-hidden="true" />
+                <span className="nav-cta-inner">
+                  <Download size={15} />
+                  <span>הורדה ל-Windows</span>
                 </span>
-                <bdi>YosTranslate</bdi>
-              </a>
-
-              <nav className="nav-links" aria-label="ניווט ראשי">
-                <a href="#ways">איך זה עובד</a>
-                <a href="#ba">לפני ואחרי</a>
-                <a href="#guide">גיף 3D</a>
-                <a href="#download">גרסאות להורדה</a>
-                <a href="#faq">שאלות נפוצות</a>
-              </nav>
-
-              <a className="nav-cta" href="#download">
-                <Download size={16} />
-                <span>הורדה ל-Windows</span>
               </a>
 
               <button
                 type="button"
-                className="mobile-toggle"
-                aria-label={menuOpen ? 'סגור תפריט' : 'פתח תפריט'}
+                className="nav-mobile-btn"
+                aria-label="פתח תפריט"
                 aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((v) => !v)}
+                onClick={() => setMenuOpen((o) => !o)}
               >
                 {menuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
             </div>
+          </nav>
 
-            {menuOpen && (
-              <nav className="mobile-drawer" aria-label="תפריט נייד">
-                <a href="#ways" onClick={() => setMenuOpen(false)}>איך זה עובד</a>
-                <a href="#ba" onClick={() => setMenuOpen(false)}>לפני ואחרי</a>
-                <a href="#guide" onClick={() => setMenuOpen(false)}>גיף הדרכה 3D</a>
-                <a href="#download" onClick={() => setMenuOpen(false)}>גרסאות להורדה</a>
-                <a href="#faq" onClick={() => setMenuOpen(false)}>שאלות נפוצות</a>
-              </nav>
-            )}
-          </div>
+          {menuOpen && (
+            <div className="mobile-drawer corner-accent">
+              <a href="#ways" onClick={() => setMenuOpen(false)}>
+                איך זה עובד
+              </a>
+              <a href="#ba" onClick={() => setMenuOpen(false)}>
+                לפני ואחרי
+              </a>
+              <a href="#guide" onClick={() => setMenuOpen(false)}>
+                הדמיית מקשים
+              </a>
+              <a href="#download" onClick={() => setMenuOpen(false)}>
+                גרסאות להורדה
+              </a>
+              <a href="#faq" onClick={() => setMenuOpen(false)}>
+                שאלות נפוצות
+              </a>
+            </div>
+          )}
         </header>
 
-        <main>
-          {/* ==================== Hero + Scroll-Reactive App Stage ==================== */}
-          <section className="hero">
-            <div className="container">
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="hero-badge-row">
-                  <span className="live-dot" aria-hidden="true" />
-                  <span><bdi>YosTranslate</bdi> • תרגום מסך חי אופליין ל-<bdi>Windows</bdi></span>
-                </div>
+        <main id="top" className="main-flow">
+          {/* HERO */}
+          <section className="hero-section">
+            <div className="hero-inner">
+              <div className="hero-kicker">
+                <span className="kicker-dot" aria-hidden="true" />
+                <span>מתרגם מסך מקומי ל-Windows 10 / 11</span>
+              </div>
 
-                <h1 className="hero-title">
-                  כל מה שעל המסך. <em>עכשיו בעברית.</em>
-                </h1>
+              {/* Transparent Animated Logo (20s loop, Y -> Yos! -> Yos Translate !) */}
+              <YosTranslateLogo variant="hero" />
 
-                <p className="hero-lead">
-                  לוחצים <bdi dir="ltr">Right Ctrl + ←</bdi>, המסגרת הזוהרת נדלקת סביב המסך, וכל
-                  אפליקציה, אתר או תפריט באנגלית מתרגם את עצמו בזמן אמת — מקומית על המעבד, בלי
-                  ענן, בלי מפתח <bdi>API</bdi> ובלי חיבור אינטרנט.
-                </p>
+              <h1 className="hero-title">
+                כל חלון באנגלית הופך לעברית.{" "}
+                <span className="hero-title-subtle">ישירות על המסך.</span>
+              </h1>
 
-                <div className="hero-actions">
-                  <VenomButton href={ONLINE_URL}>
-                    <Download size={18} />
-                    <span>הורד את <bdi>YosTranslate</bdi> (<bdi>{onlineSize}</bdi>)</span>
-                  </VenomButton>
+              {/* Snap Translate style animated vertical scan bar */}
+              <SnapSweepHeadline />
 
-                  <GooeyOfflineButton href={OFFLINE_URL} sizeLabel={offlineSize} />
-                </div>
-              </motion.div>
+              <p className="hero-desc">
+                לחיצה על <kbd dir="ltr">Right Ctrl + ←</kbd> מניחה שכבת עברית נקייה
+                מעל תפריטים, הגדרות, קוד ודפי אינטרנט — בלי צורך להעתיק טקסט, בלי
+                ענן ובלי חיבור אינטרנט.
+              </p>
 
-              <motion.div className="hero-stage" style={{ scale: stageScale, y: stageY }}>
-                <div className="hero-stage-aura" aria-hidden="true" />
-
-                <div className="hero-toggle-bar">
-                  <span style={{ color: 'var(--text-2)', fontSize: 14.5 }}>
-                    הדמיה אינטראקטיבית של <bdi>CloudDesk Studio</bdi> על המסך
+              {/* Central CTA row with custom Venom & Gooey buttons + running light beams */}
+              <div className="hero-ctas">
+                <VenomButton href={ONLINE_URL}>
+                  <Download size={18} strokeWidth={1.9} />
+                  <span>
+                    הורד אשף התקנה (<bdi>{releaseSizes.online}</bdi>)
                   </span>
-                  <button
-                    type="button"
-                    className={`tech-toggle-btn ${translated ? 'is-on' : ''}`}
-                    onClick={() => setTranslated((v) => !v)}
+                </VenomButton>
+
+                <GooeyOfflineButton
+                  href={OFFLINE_URL}
+                  sizeLabel={releaseSizes.offline}
+                />
+              </div>
+
+              <div className="hero-meta">
+                <span>מופעל מתיקיית Windows או ממיקום לבחירה</span>
+                <span className="sep">•</span>
+                <span>מדריך הפעלה חזותי בסיום ההתקנה</span>
+                <span className="sep">•</span>
+                <span>זמין גם כחבילה סגורה ל-USB</span>
+              </div>
+            </div>
+
+            {/* Interactive CloudDesk Studio Live Preview Card */}
+            <motion.div
+              className="studio-stage-wrap"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="studio-topbar">
+                <span className="studio-caption">
+                  סימולציה חיה של חלון עבודה ברקע: נסו לכבות ולהדליק את התרגום
+                </span>
+                <button
+                  type="button"
+                  className={`studio-toggle-btn ${studioHe ? "is-on" : ""}`}
+                  onClick={() => setStudioHe((v) => !v)}
+                >
+                  <Keyboard size={15} />
+                  <span>
+                    {studioHe
+                      ? "תרגום חי פעיל — לחץ להצגת המקור באנגלית"
+                      : "כבוי — לחץ להפעלת התרגום בעברית"}
+                  </span>
+                  <kbd dir="ltr">Right Ctrl + ←</kbd>
+                </button>
+              </div>
+
+              <div
+                className={`studio-frame ${studioHe ? "is-translated" : ""}`}
+                dir={studioHe ? "rtl" : "ltr"}
+              >
+                <div className="studio-chrome">
+                  <div className="chrome-dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className="chrome-title">
+                    CloudDesk Studio — System Monitor
+                  </div>
+                  <span
+                    className={`chrome-pill ${studioHe ? "is-live" : ""}`}
                   >
-                    <span>
-                      {translated ? 'תרגום חי פעיל — לחץ להחזרה לאנגלית' : 'הצג תרגום חי על המסך'}
-                    </span>
-                    <kbd dir="ltr">Right Ctrl + ←</kbd>
-                  </button>
+                    {studioHe ? "מצב עברית פעיל" : "English Source"}
+                  </span>
                 </div>
 
-                <div className={`real-app-frame ${translated ? 'is-translated' : ''}`}>
-                  <div className={`real-app-window ${translated ? 'is-rtl' : ''}`}>
-                    <aside className="app-sidebar">
-                      <div className="app-brand-row">
-                        <span className="app-logo-dot" aria-hidden="true">C</span>
-                        <bdi>CloudDesk Studio</bdi>
-                      </div>
-                      {NAV_ITEMS.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <div key={item.en} className={`app-nav-item ${item.current ? 'is-current' : ''}`}>
-                            <Icon size={16} />
-                            <span>{translated ? item.he : item.en}</span>
-                          </div>
-                        );
-                      })}
-                    </aside>
+                <div className="studio-body">
+                  <aside className="studio-side">
+                    <div className="side-item is-active">
+                      {studioHe ? "סקירה כללית" : "Overview"}
+                    </div>
+                    <div className="side-item">
+                      {studioHe ? "שירותי רקע" : "Background Services"}
+                    </div>
+                    <div className="side-item">
+                      {studioHe ? "מדדי מעבד" : "CPU Metrics"}
+                    </div>
+                    <div className="side-item">
+                      {studioHe ? "העדפות שמורות" : "Preferences"}
+                    </div>
+                  </aside>
 
-                    <div className="app-main">
-                      <div className="app-topbar">
-                        <div className="app-search-box">
-                          <Search size={15} />
-                          <span>
-                            {translated
-                              ? 'חיפוש פריסות, יומני מערכת או דומיינים...'
-                              : 'Search deployments, logs, or domains...'}
-                          </span>
+                  <div className="studio-content">
+                    <div className="studio-content-head">
+                      <h2>
+                        {studioHe
+                          ? "ניטור מערכת ומצב מודל מקומי"
+                          : "Workspace Status & Local Runtime"}
+                      </h2>
+                      <span className="edge-tag">
+                        {studioHe ? "רץ מקומית" : "Local Node"}
+                      </span>
+                    </div>
+
+                    <div className="studio-rows">
+                      {STUDIO_ROWS.map((row, idx) => (
+                        <div key={idx} className="studio-row">
+                          <span className="row-dot" aria-hidden="true" />
+                          <span>{studioHe ? row.he : row.en}</span>
                         </div>
-                        <span className="app-action-btn">
-                          {translated ? 'פרוס גרסה חדשה' : 'New Deployment'}
-                        </span>
-                      </div>
-
-                      <div className="app-content">
-                        <h2 className="app-page-title">
-                          {translated
-                            ? 'סקירת סביבת ייצור ומצב השרתים'
-                            : 'Production Workspace & Service Health'}
-                        </h2>
-
-                        <div className="app-metrics">
-                          <div className="app-metric-card">
-                            <span className="app-metric-label">{translated ? 'בקשות יומיות' : 'Daily Requests'}</span>
-                            <div className="app-metric-val tabular" dir="ltr" style={{ textAlign: 'start' }}>142,810</div>
-                            <div className="app-metric-delta">{translated ? '14%+ מהשבוע שעבר' : '+14% vs last week'}</div>
-                          </div>
-                          <div className="app-metric-card">
-                            <span className="app-metric-label">{translated ? 'זמן תגובה ממוצע' : 'Median Latency'}</span>
-                            <div className="app-metric-val tabular" dir="ltr" style={{ textAlign: 'start' }}>19 ms</div>
-                            <div className="app-metric-delta">{translated ? 'צמתי קצה פעילים' : 'Edge nodes active'}</div>
-                          </div>
-                          <div className="app-metric-card">
-                            <span className="app-metric-label">{translated ? 'אחוז הצלחת בנייה' : 'Build Success'}</span>
-                            <div className="app-metric-val tabular" dir="ltr" style={{ textAlign: 'start' }}>99.4%</div>
-                            <div className="app-metric-delta">{translated ? 'אפס התראות קריטיות' : 'Zero critical alerts'}</div>
-                          </div>
-                        </div>
-
-                        <div className="app-table">
-                          {APP_ROWS.map((r) => (
-                            <div key={r.en} className="app-table-row">
-                              <span className="app-row-title">{translated ? r.he : r.en}</span>
-                              <span className="app-row-meta">
-                                <span className="app-badge">{translated ? r.stHe : r.stEn}</span>
-                                <span className="app-time tabular">{translated ? r.tmHe : r.tmEn}</span>
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
+            </motion.div>
+          </section>
+
+          {/* STATS BAND */}
+          <section className="section-wrap" aria-label="נתוני עבודה">
+            <div className="stats-grid">
+              <CountStat
+                target={60}
+                suffix=" FPS"
+                label="קצב סנכרון גלילה"
+                sub="שכבת התרגום מחליקה בזמן גלילת עמודים"
+              />
+              <CountStat
+                target={640}
+                suffix=" MB"
+                label="גודל חבילת האופליין"
+                sub="מודל NLLB-200 והקבצים ארוזים ל-USB"
+              />
+              <CountStat
+                target={0}
+                label="שליחות לענן"
+                sub="ללא מפתחות API וללא יציאה לרשת"
+              />
+              <CountStat
+                target={100}
+                suffix="%"
+                label="עבודה מנותקת"
+                sub="מתאים גם למחשבים חסומים וללפטופ בנסיעה"
+              />
             </div>
           </section>
 
-          {/* ==================== Stats Band (snap-translate) ==================== */}
-          <section className="stats-band" aria-label="נתוני ביצועים">
-            <div className="container stats-grid">
-              <CountStat target={60} suffix=" FPS" label="מעקב גלילה חי" sub="החלקת תיבות תרגום בזמן אמת" />
-              <CountStat target={630} suffix=" MB" label="מודל NLLB-200 מקומי" sub="רץ ישירות על המעבד" />
-              <CountStat target={0} label="קריאות ענן או API" sub="פרטיות מלאה על המחשב שלך" />
-              <CountStat target={100} suffix="%" label="תמיכה מלאה באופליין" sub="פועל גם ללא חיבור לרשת" />
+          {/* INTERACTIVE 3-TAB SHOWCASE (#ways) */}
+          <section id="ways" className="section-wrap">
+            <div className="section-header">
+              <span className="section-kicker">מה קורה מאחורי הקלעים</span>
+              <h2>שלוש התאמות קטנות שעושות את השימוש טבעי</h2>
+              <p>
+                במקום לצלם מסך ולהדביק בחלון חיצוני, כל ההתאמות נועדו כדי שתישארו
+                בתוך התוכנה שבה אתם עובדים.
+              </p>
             </div>
-          </section>
-
-          {/* ==================== Interactive 3-Mode Demo (snap-translate #ways) ==================== */}
-          <section className="section" id="ways">
-            <div className="container">
-              <motion.div
-                className="section-head"
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <h2 className="section-heading">
-                  שלוש יכולות. <span className="accent">חוויה אחת חלקה.</span>
-                </h2>
-                <p className="section-sub">
-                  עברו בין המצבים, גללו בתוך החלון או לחצו על הכפתורים המתורגמים — בדיוק כפי ש-<bdi>YosTranslate</bdi> עובד על ה-<bdi>Windows</bdi> שלכם.
-                </p>
-              </motion.div>
-
+            <div className="panel-shell corner-accent">
               <InteractiveWaysDemo />
             </div>
           </section>
 
-          {/* ==================== Draggable Before / After Slider (snap-translate #ba) ==================== */}
-          <section className="section" id="ba">
-            <div className="container">
-              <motion.div
-                className="section-head"
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <h2 className="section-heading">
-                  אותו חלון. <span className="accent">בשפה שלך.</span>
-                </h2>
-                <p className="section-sub">
-                  גררו את המחוון הזוהר ימינה ושמאלה: העיצוב, הטבלאות והצבעים נשארים במקום המדויק, ורק האנגלית מתחלפת לעברית.
-                </p>
-              </motion.div>
-
+          {/* BEFORE / AFTER SLIDER (#ba) */}
+          <section id="ba" className="section-wrap">
+            <div className="section-header">
+              <span className="section-kicker">השוואה ישירה</span>
+              <h2>לפני ואחרי תרגום מסך מלא</h2>
+              <p>
+                גררו את הקו במרכז כדי לראות איך אותו ממשק באנגלית מתמפה לשכבת
+                עברית מותאמת ברמת הכותרת, הכפתורים והשורות.
+              </p>
+            </div>
+            <div className="panel-shell corner-accent">
               <BeforeAfterSlider />
             </div>
           </section>
 
-          {/* ==================== 3D Blender Guide GIF Showcase ==================== */}
-          <section className="section" id="guide">
-            <div className="container">
-              <motion.div
-                className="guide-panel"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div>
-                  <h2 className="section-heading">
-                    ככה זה נראה <span className="accent">במציאות</span>
-                  </h2>
-                  <p className="section-sub" style={{ marginInline: 0 }}>
-                    בסיום ההתקנה קופצת חלונית מעוצבת שמזכירה את הקיצור. כשהתוכנה רצה ברקע, צמד
-                    מקשים אחד בצד הימני של המקלדת שולט בהכול:
-                  </p>
-
-                  <div className="guide-steps">
-                    <div className="guide-step">
-                      <span className="step-num tabular">1</span>
-                      <div>
-                        <strong>קוראים את המסך המקורי באנגלית</strong>
-                        <span>החלון נשאר פעיל ונקי לפני הפעלת התרגום.</span>
-                      </div>
-                    </div>
-
-                    <div className="guide-step">
-                      <span className="step-num tabular">2</span>
-                      <div>
-                        <strong>
-                          לוחצים <bdi dir="ltr">Ctrl</bdi> ימני + חץ שמאלה (<bdi dir="ltr">←</bdi>)
-                        </strong>
-                        <span>מקש ה-<bdi>Ctrl</bdi> הימני והחץ השמאלי מפעילים את הזיהוי המהיר.</span>
-                      </div>
-                    </div>
-
-                    <div className="guide-step">
-                      <span className="step-num tabular">3</span>
-                      <div>
-                        <strong>המסגרת הצבעונית נדלקת והמסך מתורגם</strong>
-                        <span>לחיצה חוזרת מכבה מיד — או דרך הסמל &quot;ת&quot; ליד השעון.</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="gif-stage">
-                  <img
-                    src="/guide.gif"
-                    alt="אנימציית תלת-ממד המציגה מקלדת אמיתית הלוחצת על Ctrl ימני וחץ שמאלה והמסך מתורגם מאנגלית לעברית"
-                    width={780}
-                    height={480}
-                  />
-                </div>
-              </motion.div>
-            </div>
-          </section>
-
-          {/* ==================== Two-Edition Download Hub ==================== */}
-          <section className="section" id="download">
-            <div className="container">
-              <div className="section-head">
-                <h2 className="section-heading">
-                  בוחרים מהדורה <span className="accent">ומתקדמים בקליק</span>
-                </h2>
-                <p className="section-sub">
-                  שני האשפים כוללים את אותו ממשק התקנה בעברית עם בחירת תיקייה, סימון וי ברירת מחדל
-                  להפעלה בווינדוס ומד התקדמות מלא.
-                </p>
-              </div>
-
-              <div className="download-grid">
-                <article className="dl-card">
-                  <div>
-                    <span className="dl-tag">מומלץ למחשבים מחוברים</span>
-                    <h3>אשף התקנה רגיל (אונליין)</h3>
-                    <p>
-                      קובץ התקנה קל ומהיר. בזמן ההתקנה האשף מוריד אוטומטית את מודל התרגום המקומי (<bdi>~630 MB</bdi>) פעם אחת — ואחר כך הכול רץ אופליין.
-                    </p>
-
-                    <ul className="dl-list">
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>הורדה קלה של האשף (<bdi className="tabular">{onlineSize}</bdi>)</span>
-                      </li>
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>סימון וי ברירת מחדל להפעלה עם עליית <bdi>Windows</bdi></span>
-                      </li>
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>סביבת <bdi>Python</bdi> עצמאית כבר בפנים</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <VenomButton href={ONLINE_URL}>
-                      <Download size={18} />
-                      <span>הורד את <bdi>YosTranslate-Setup.exe</bdi></span>
-                    </VenomButton>
-                    <div className="dl-meta">
-                      <span><bdi>YosTranslate-Setup.exe</bdi></span>
-                      <span className="tabular"><bdi>Windows 10 / 11 • {onlineSize}</bdi></span>
-                    </div>
-                  </div>
-                </article>
-
-                <article className="dl-card is-offline">
-                  <div>
-                    <span className="dl-tag">חבילה מלאה ללא אינטרנט (USB)</span>
-                    <h3>אשף התקנה ללא צורך באינטרנט</h3>
-                    <p>
-                      קובץ אחד שמכיל את האשף, את סביבת ההרצה ואת מודל <bdi>NLLB-200</bdi> המלא בפנים — מעבירים לכל מחשב ומתקינים בלי אינטרנט כלל.
-                    </p>
-
-                    <ul className="dl-list">
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>עובד מהשנייה הראשונה עם אפס חיבור לרשת</span>
-                      </li>
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>מודל תרגום נוירלי מלא ארוז בתוך ההתקנה</span>
-                      </li>
-                      <li>
-                        <CheckCircle2 size={17} />
-                        <span>אידיאלי לדיסק-און-קי ולמחשבים מנותקים</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <GooeyOfflineButton href={OFFLINE_URL} sizeLabel={offlineSize} fullWidth />
-                    <div className="dl-meta">
-                      <span><bdi>YosTranslate-Offline-Setup.exe</bdi></span>
-                      <span className="tabular"><bdi>Windows 10 / 11 • {offlineSize}</bdi></span>
-                    </div>
-                  </div>
-                </article>
-              </div>
-
-              <div className="dl-footer-row">
-                <div className="smartscreen-copy">
-                  <ShieldCheck size={20} />
-                  <span>
-                    בפתיחה ראשונה, אם מופיעה התראת <bdi>Windows SmartScreen</bdi> (עקב הפצה עצמאית ללא
-                    תעודת תאגיד), לוחצים <strong>מידע נוסף</strong> ואז <strong>הפעל בכל זאת</strong>.
-                  </span>
-                </div>
-
-                <RadialShareMenu
-                  siteUrl={SITE_URL}
-                  offlineUrl={OFFLINE_URL}
-                  githubUrl={`https://github.com/${REPO_SLUG}`}
+          {/* 3D KEYBOARD GUIDE (#guide) */}
+          <section id="guide" className="section-wrap">
+            <div className="guide-grid corner-accent">
+              <div className="guide-media">
+                <img
+                  src="/guide.gif"
+                  alt="אנימציית תלת-ממד המציגה לחיצה על Right Ctrl וחץ שמאלה והדלקת המסגרת על המסך"
+                  loading="lazy"
                 />
               </div>
-            </div>
-          </section>
 
-          {/* ==================== FAQ ==================== */}
-          <section className="section" id="faq">
-            <div className="container faq-grid">
-              <div>
-                <h2 className="section-heading">יש שאלות? <span className="accent">יש תשובות.</span></h2>
-                <p className="section-sub" style={{ marginInline: 0 }}>
-                  כל מה שחשוב לדעת על פרטיות, מהדורת האופליין וההסרה מהמחשב.
+              <div className="guide-copy">
+                <span className="section-kicker">קיצור מקשים קבוע</span>
+                <h2>שתי אצבעות על המקלדת, וזהו.</h2>
+                <p>
+                  בסיום ההתקנה נפתחת גם חלונית ההסבר המצורפת בתוכנה עצמה, כדי
+                  שמי שמתקין בפעם הראשונה ידע מיד מה ללחוץ.
                 </p>
-              </div>
 
-              <div className="faq-list">
-                <details open>
-                  <summary>
-                    <span>האם נשלחים צילומי מסך או טקסטים לאינטרנט או ל-<bdi>API</bdi>?</span>
-                  </summary>
-                  <div className="faq-body">
-                    לא. זיהוי הטקסט רץ במנוע ה-<bdi>OCR</bdi> המובנה של <bdi>Windows</bdi> והתרגום מתבצע מקומית על המעבד בעזרת <bdi>Meta NLLB-200</bdi>. שום מידע או מפתח <bdi>API</bdi> אינו יוצא מהמחשב.
-                  </div>
-                </details>
-
-                <details>
-                  <summary>
-                    <span>מה ההבדל בין האשף הרגיל לאשף ללא אינטרנט?</span>
-                  </summary>
-                  <div className="faq-body">
-                    באשף הרגיל (<bdi className="tabular">{onlineSize}</bdi>) המודל יורד בזמן ההתקנה. באשף ללא אינטרנט (<bdi className="tabular">{offlineSize}</bdi>) הכול כבר ארוז בפנים כך שאפשר להתקין על כל מחשב גם ללא חיבור רשת.
-                  </div>
-                </details>
-
-                <details>
-                  <summary>
-                    <span>איך מפעילים, מפסיקים ומסירים את <bdi>YosTranslate</bdi>?</span>
-                  </summary>
-                  <div className="faq-body">
-                    להפעלה וכיבוי לוחצים <strong><bdi dir="ltr">Ctrl</bdi> ימני + חץ שמאלה (<bdi dir="ltr">←</bdi>)</strong>. להסרה מלאה בוחרים &quot;הסר&quot; מהגדרות <bdi>Windows</bdi> או מקיצור ההסרה בתפריט ההתחלה.
-                  </div>
-                </details>
+                <ol className="guide-steps">
+                  <li>
+                    <strong>1. הפעלה:</strong> לחיצה על{" "}
+                    <kbd dir="ltr">Right Ctrl + ←</kbd> מציירת מסגרת עדינה
+                    ומעלה את שכבת העברית מעל החלון הפעיל.
+                  </li>
+                  <li>
+                    <strong>2. עבודה רגילה:</strong> אפשר להקליד, לגלול וללחוץ
+                    כרגיל — המסך מתעדכן אוטומטית כל רגע.
+                  </li>
+                  <li>
+                    <strong>3. כיבוי:</strong> לחיצה חוזרת על אותו הקיצור מסירה
+                    את השכבה באפס זמן.
+                  </li>
+                </ol>
               </div>
             </div>
           </section>
 
-          {/* ==================== Orbital Closing Section (snap-translate Section 12) ==================== */}
-          <section className="orbit-end">
-            <div className="container">
-              <div className="orbit-stage" aria-hidden="true">
-                <div className="orbit-ring" />
-                <div className="orbit-ring r2" />
-                <div className="orbit-ring r3" />
-                <div className="orbit-core">ת</div>
-              </div>
-
-              <h2 className="section-heading">
-                העולם עובד באנגלית. <span className="accent">המחשב שלך בעברית.</span>
-              </h2>
-              <p className="section-sub" style={{ marginBottom: 28 }}>
-                אופליין, מהיר ובקליק אחד ל-<bdi>Windows 10 / 11</bdi>.
+          {/* DOWNLOAD HUB (#download) */}
+          <section id="download" className="section-wrap">
+            <div className="section-header">
+              <span className="section-kicker">הורדה והתקנה</span>
+              <h2>שתי חבילות, אותה תוכנה</h2>
+              <p>
+                תוכלו לבחור אם להוריד מתקין רשת קל למחשב מחובר, או מתקין סגור
+                לגמרי שמחזיק את מודל השפה כבר בתוך הקובץ.
               </p>
+            </div>
+
+            <div className="download-grid">
+              {/* Edition 1: Standard Installer */}
+              <article className="dl-card corner-accent is-primary-edge">
+                <div className="dl-card-top">
+                  <span className="dl-badge">אשף התקנה רגיל</span>
+                  <span className="dl-size">{releaseSizes.online}</span>
+                </div>
+                <h3>מתאים למחשב עם אינטרנט</h3>
+                <p>
+                  מריצים קובץ EXE אחד. האשף מתקין ברירת מחדל במערכת (כולל סימון
+                  V מוכן לתיקיית Windows, עם אפשרות לשנות נתיב) ומוריד את מודל
+                  התרגום פעם אחת.
+                </p>
+                <ul className="dl-list">
+                  <li>
+                    <Check size={16} /> מעקב התקדמות מלא עד לסיום
+                  </li>
+                  <li>
+                    <Check size={16} /> קיצור להפעלה ולמדריך בתפריט ההתחלה
+                  </li>
+                  <li>
+                    <Check size={16} /> לאחר ההתקנה — פועל גם ללא חיבור רשת
+                  </li>
+                </ul>
+                <div className="dl-card-action">
+                  <VenomButton href={ONLINE_URL}>
+                    <Download size={18} />
+                    <span>הורד גרסה רגילה ({releaseSizes.online})</span>
+                  </VenomButton>
+                </div>
+              </article>
+
+              {/* Edition 2: Offline Full Bundle */}
+              <article className="dl-card corner-accent is-blue-edge">
+                <div className="dl-card-top">
+                  <span className="dl-badge is-blue">
+                    <WifiOff size={13} /> ללא אינטרנט בכלל
+                  </span>
+                  <span className="dl-size">{releaseSizes.offline}</span>
+                </div>
+                <h3>חבילה מלאה לדיסק און קי</h3>
+                <p>
+                  כל ספריית ההרצה ומודל התרגום כבר דחוסים בתוך קובץ התקנה אחד.
+                  מתאים במיוחד להעברה למחשבים מנותקים מרשת, עמדות עבודה או
+                  לפטופים בלי קליטה.
+                </p>
+                <ul className="dl-list">
+                  <li>
+                    <Check size={16} /> התקנה שלמה בלי דרישת אינטרנט בשום שלב
+                  </li>
+                  <li>
+                    <Check size={16} /> חוסך הורדה חוזרת כשמתקינים בכמה מחשבים
+                  </li>
+                  <li>
+                    <Check size={16} /> כולל הכול מראש: ממשק, קיצורים ומדריך
+                  </li>
+                </ul>
+                <div className="dl-card-action">
+                  <GooeyOfflineButton
+                    href={OFFLINE_URL}
+                    sizeLabel={releaseSizes.offline}
+                    fullWidth
+                  />
+                </div>
+              </article>
+            </div>
+
+            <div className="share-bar corner-accent">
+              <div className="share-text">
+                <HardDrive size={18} />
+                <span>
+                  רוצים לבדוק את הקוד הפתוח או לשתף את העמוד עם חבר? השתמשו
+                  בכפתור השיתוף המהיר:
+                </span>
+              </div>
+              <RadialShareMenu
+                siteUrl="https://live-screen-translator-alpha.vercel.app"
+                offlineUrl={OFFLINE_URL}
+                githubUrl={GITHUB_URL}
+              />
+            </div>
+          </section>
+
+          {/* FAQ (#faq) */}
+          <section id="faq" className="section-wrap">
+            <div className="section-header">
+              <span className="section-kicker">תשובות קצרות</span>
+              <h2>שאלות נפוצות</h2>
+            </div>
+
+            <div className="faq-list">
+              {faqs.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`faq-item corner-accent ${isOpen ? "is-open" : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className="faq-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    >
+                      <span>{item.q}</span>
+                      <span className="faq-plus" aria-hidden="true">
+                        {isOpen ? "−" : "+"}
+                      </span>
+                    </button>
+                    {isOpen && <div className="faq-panel">{item.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* CLOSING CALLOUT */}
+          <section className="closing-section corner-accent">
+            <div className="closing-badge">
+              <ShieldCheck size={16} />
+              <span>נקי מפרסומות, מעקב ושירותי ענן</span>
+            </div>
+            <h2>מוכנים לנסות על המחשב?</h2>
+            <p>
+              בחרו את קובץ ההתקנה שמתאים למחשב שלכם, הריצו את האשף והפעילו
+              בכל עת עם <kbd dir="ltr">Right Ctrl + ←</kbd>.
+            </p>
+            <div className="closing-actions">
               <VenomButton href={ONLINE_URL}>
-                <Download size={18} />
-                <span>הורד את <bdi>YosTranslate</bdi> עכשיו</span>
+                <Sparkles size={17} />
+                <span>הורד את YosTranslate! עכשיו</span>
               </VenomButton>
             </div>
           </section>
         </main>
 
         <footer className="site-footer">
-          <div className="container footer-inner">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Keyboard size={16} color="#14f1d9" />
-              <span><bdi>YosTranslate</bdi> — תרגום מסך חי אופליין ל-<bdi>Windows</bdi></span>
-            </div>
-
-            <div className="footer-links">
-              <a href={`https://github.com/${REPO_SLUG}`} target="_blank" rel="noreferrer"><bdi>GitHub</bdi></a>
-              <a href={`https://github.com/${REPO_SLUG}/releases/latest`} target="_blank" rel="noreferrer"><bdi>Releases</bdi></a>
-              <a href="#ways">איך זה עובד</a>
-              <a href="#ba">לפני ואחרי</a>
-              <a href="#download">הורדה</a>
-            </div>
+          <div className="footer-inner">
+            <YosTranslateLogo variant="nav" />
+            <span>
+              תרגום מסך חי ומקומי ל-Windows • בנוי ומתוחזק על ידי יוסי
+            </span>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+              GitHub Repository
+            </a>
           </div>
         </footer>
       </div>
     </MotionConfig>
   );
 }
+
+export default App;

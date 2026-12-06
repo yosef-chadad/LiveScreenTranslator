@@ -25,20 +25,26 @@ def _get_pid_file() -> Path:
 
 
 def _create_tray_icon() -> QIcon:
-    """Draws a crisp turquoise/blue circular icon for the Windows system tray."""
+    """Loads the YosTranslate! icon if bundled, or draws a matte dark-gray tray icon."""
+    app_root = Path(__file__).resolve().parent.parent
+    ico_path = app_root / "assets" / "icon.ico"
+    if ico_path.exists():
+        icon = QIcon(str(ico_path))
+        if not icon.isNull():
+            return icon
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setBrush(QColor(15, 23, 42))
-    painter.setPen(QColor(0, 245, 212))
-    painter.drawEllipse(4, 4, 56, 56)
-    painter.setPen(QColor(56, 189, 248))
+    painter.setBrush(QColor(22, 25, 30))
+    painter.setPen(QColor(42, 168, 158))
+    painter.drawRoundedRect(4, 4, 56, 56, 14, 14)
+    painter.setPen(QColor(224, 229, 236))
     font = painter.font()
-    font.setPointSize(24)
+    font.setPointSize(20)
     font.setBold(True)
     painter.setFont(font)
-    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "ת")
+    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "Y!")
     painter.end()
     return QIcon(pixmap)
 

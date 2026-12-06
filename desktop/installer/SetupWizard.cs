@@ -207,14 +207,14 @@ namespace LiveScreenTranslatorSetup
 
     internal sealed class WizardForm : Form
     {
-        private static readonly Color BgWindow = Color.FromArgb(13, 21, 35);
-        private static readonly Color BgCard = Color.FromArgb(19, 30, 49);
-        private static readonly Color BorderSubtle = Color.FromArgb(36, 54, 82);
-        private static readonly Color AccentTurquoise = Color.FromArgb(20, 216, 196);
-        private static readonly Color AccentTurquoiseHover = Color.FromArgb(42, 234, 214);
-        private static readonly Color AccentBlue = Color.FromArgb(56, 152, 255);
-        private static readonly Color TextPrimary = Color.FromArgb(240, 246, 255);
-        private static readonly Color TextSecondary = Color.FromArgb(174, 192, 216);
+        private static readonly Color BgWindow = Color.FromArgb(18, 20, 24);
+        private static readonly Color BgCard = Color.FromArgb(24, 27, 32);
+        private static readonly Color BorderSubtle = Color.FromArgb(44, 48, 56);
+        private static readonly Color AccentTurquoise = Color.FromArgb(42, 168, 158);
+        private static readonly Color AccentTurquoiseHover = Color.FromArgb(56, 188, 178);
+        private static readonly Color AccentBlue = Color.FromArgb(38, 96, 168);
+        private static readonly Color TextPrimary = Color.FromArgb(242, 244, 248);
+        private static readonly Color TextSecondary = Color.FromArgb(166, 174, 186);
 
         private readonly float _dpi;
         private long _payloadOffset = -1;
@@ -440,8 +440,8 @@ namespace LiveScreenTranslatorSetup
 
             var iconPic = new PictureBox
             {
-                Location = P(642, 32),
-                Size = Z(84, 84),
+                Location = P(524, 30),
+                Size = Z(208, 62),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Color.Transparent,
                 Image = LoadEmbeddedImage("icon.png")
@@ -450,11 +450,11 @@ namespace LiveScreenTranslatorSetup
 
             var h1 = new Label
             {
-                Text = "ברוכים הבאים ל-YosTranslate",
+                Text = "ברוכים הבאים ל-YosTranslate!",
                 Font = new Font("Segoe UI", 16.5f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 Location = P(32, 32),
-                Size = Z(592, 38),
+                Size = Z(478, 38),
                 TextAlign = ContentAlignment.MiddleRight
             };
             heroCard.Controls.Add(h1);

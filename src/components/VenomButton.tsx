@@ -73,9 +73,9 @@ export function VenomButton({ href, children, className = '' }: VenomButtonProps
           const my = (sy + ty) / 2 + Math.sin(t * 0.006 + i) * 5;
 
           const grad = ctx.createLinearGradient(sx, sy, tx, ty);
-          grad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
-          grad.addColorStop(0.65, 'rgba(20, 216, 196, 0.55)');
-          grad.addColorStop(1, 'rgba(56, 152, 255, 0.0)');
+          grad.addColorStop(0, 'rgba(26, 30, 38, 0.85)');
+          grad.addColorStop(0.65, 'rgba(42, 166, 156, 0.42)');
+          grad.addColorStop(1, 'rgba(38, 96, 168, 0.0)');
 
           ctx.strokeStyle = grad;
           ctx.lineWidth = 4 - Math.abs(i - 2) * 0.7;
@@ -95,7 +95,7 @@ export function VenomButton({ href, children, className = '' }: VenomButtonProps
         d.vy += 0.14;
         d.life -= 0.035;
         if (d.life > 0) {
-          ctx.fillStyle = `rgba(20, 216, 196, ${d.life * 0.85})`;
+          ctx.fillStyle = `rgba(42, 166, 156, ${d.life * 0.72})`;
           ctx.beginPath();
           ctx.arc(d.x + pad, d.y + pad, d.r * d.life, 0, Math.PI * 2);
           ctx.fill();
@@ -164,7 +164,8 @@ export function VenomButton({ href, children, className = '' }: VenomButtonProps
           transform: `translate3d(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px, 0)`,
         }}
       >
-        {children}
+        <span className="btn-beam-ring" aria-hidden="true" />
+        <span className="venom-btn-inner">{children}</span>
       </a>
     </div>
   );
