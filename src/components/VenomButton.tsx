@@ -18,12 +18,9 @@ interface Drop {
 }
 
 /**
- * Thick glossy black Venom liquid magnetic button with:
- * - Wide medium-distance proximity detection (~220px) so thick viscous black liquid
- *   blobs and curved symbiote bridges stretch organically toward the cursor
- * - High-contrast wet specular highlights + subtle outer sheen so the pitch-black
- *   liquid is clearly visible against dark graphite (#121417)
- * - Morphing download click animation (droplet burst -> live progress fill -> checkmark)
+ * Dense tangled wavy black Venom strands stretching organically to the cursor
+ * at medium-close proximity (~150px), with zero gaps between intertwined curls
+ * and a morphing download progress click animation.
  */
 export function VenomButton({
   href,
@@ -63,8 +60,8 @@ export function VenomButton({
     if (!ctx) return;
 
     let raf = 0;
-    const pad = 230;
-    const reachRadius = compact ? 175 : 220;
+    const pad = 165;
+    const reachRadius = compact ? 115 : 150;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -93,12 +90,12 @@ export function VenomButton({
           x: relX,
           y: relY,
           active: true,
-          strength: Math.min(1, Math.pow(proximity, 0.55)),
+          strength: Math.min(1, Math.pow(proximity, 0.58)),
         };
 
-        const pull = proximity * (compact ? 0.55 : 0.72);
-        const dx = Math.max(-13, Math.min(13, ((relX - rect.width / 2) / rect.width) * 18 * pull));
-        const dy = Math.max(-10, Math.min(10, ((relY - rect.height / 2) / rect.height) * 14 * pull));
+        const pull = proximity * (compact ? 0.5 : 0.65);
+        const dx = Math.max(-11, Math.min(11, ((relX - rect.width / 2) / rect.width) * 15 * pull));
+        const dy = Math.max(-8, Math.min(8, ((relY - rect.height / 2) / rect.height) * 12 * pull));
         setOffset({ x: dx, y: dy });
       } else if (pointerRef.current.active) {
         pointerRef.current.active = false;
@@ -120,6 +117,9 @@ export function VenomButton({
     let smoothX = 0;
     let smoothY = 0;
 
+    // 16 tightly braided wavy strands with zero gap between them
+    const strandCount = compact ? 12 : 16;
+
     const tick = (t: number) => {
       const rect = wrap.getBoundingClientRect();
       const w = rect.width + pad * 2;
@@ -128,114 +128,85 @@ export function VenomButton({
 
       const p = pointerRef.current;
       const targetStrength = p.active ? p.strength : 0;
-      smoothStrength += (targetStrength - smoothStrength) * 0.16;
-      smoothX += (p.x - smoothX) * 0.24;
-      smoothY += (p.y - smoothY) * 0.24;
+      smoothStrength += (targetStrength - smoothStrength) * 0.18;
+      smoothX += (p.x - smoothX) * 0.25;
+      smoothY += (p.y - smoothY) * 0.25;
 
       if (smoothStrength > 0.025) {
         const tx = smoothX + pad;
         const ty = smoothY + pad;
 
-        const anchorX = Math.max(pad + 22, Math.min(pad + rect.width - 22, tx));
-        const anchorY = Math.max(pad + 14, Math.min(pad + rect.height - 14, ty));
+        const anchorX = Math.max(pad + 20, Math.min(pad + rect.width - 20, tx));
+        const anchorY = Math.max(pad + 12, Math.min(pad + rect.height - 12, ty));
         const dx = tx - anchorX;
         const dy = ty - anchorY;
         const span = Math.hypot(dx, dy);
 
-        if (span > 4) {
+        if (span > 3) {
           const nx = -dy / span;
           const ny = dx / span;
 
-          // Thick organic viscous liquid bridge (wide root pinching gracefully into thick symbiote blob at cursor)
-          const rootR = (compact ? 24 : 36) * (0.45 + 0.55 * smoothStrength);
-          const waistR = (compact ? 9 : 14) * (0.35 + 0.65 * smoothStrength);
-          const tipR = (compact ? 11 : 16) * (0.4 + 0.6 * smoothStrength);
-
-          const wobble1 = Math.sin(t * 0.0045) * 9 * smoothStrength;
-          const wobble2 = Math.cos(t * 0.0052) * 8 * smoothStrength;
-
-          const midX = (anchorX + tx) * 0.5 + nx * wobble1;
-          const midY = (anchorY + ty) * 0.5 + ny * wobble1;
-
-          // Draw thick organic viscous black liquid silhouette with crisp wet sheen rim
           ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(anchorX + nx * rootR, anchorY + ny * rootR);
-          ctx.bezierCurveTo(
-            anchorX + dx * 0.3 + nx * (rootR * 0.65),
-            anchorY + dy * 0.3 + ny * (rootR * 0.65),
-            midX + nx * waistR,
-            midY + ny * waistR,
-            tx + nx * (tipR * 0.72),
-            ty + ny * (tipR * 0.72)
-          );
-          ctx.arc(tx, ty, tipR, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
-          ctx.bezierCurveTo(
-            midX - nx * waistR,
-            midY - ny * waistR,
-            anchorX + dx * 0.3 - nx * (rootR * 0.65),
-            anchorY + dy * 0.3 - ny * (rootR * 0.65),
-            anchorX - nx * rootR,
-            anchorY - ny * rootR
-          );
-          ctx.closePath();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
 
-          // Contrast rim shadow so pitch-black glossy Venom liquid clearly pops off dark graphite!
-          ctx.shadowColor = "rgba(44, 175, 168, 0.42)";
-          ctx.shadowBlur = 16;
-          ctx.fillStyle = `rgba(3, 4, 6, ${0.98 * smoothStrength})`;
-          ctx.fill();
+          // First pass: dark fused backing bundle so there is zero empty gap between the curls
+          ctx.shadowColor = "rgba(44, 156, 146, 0.26)";
+          ctx.shadowBlur = 10;
 
-          // Wet glossy outline sheen
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = `rgba(145, 224, 224, ${0.32 * smoothStrength})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
+          for (let i = 0; i < strandCount; i++) {
+            const norm = i / (strandCount - 1) - 0.5; // -0.5 .. +0.5
+            const spread = norm * (compact ? 26 : 38) * (0.55 + 0.45 * smoothStrength);
+            const sx = anchorX + nx * spread;
+            const sy = anchorY + ny * spread;
 
-          // Secondary thick undulating viscous blobs along the liquid neck
-          const blobCount = 3;
-          for (let b = 1; b <= blobCount; b++) {
-            const frac = b / (blobCount + 1);
-            const bx = anchorX + dx * frac + nx * Math.sin(t * 0.006 + b * 2.1) * (10 * smoothStrength);
-            const by = anchorY + dy * frac + ny * Math.cos(t * 0.006 + b * 1.9) * (10 * smoothStrength);
-            const br = (compact ? 7 : 10.5) * (1 - frac * 0.25) * smoothStrength;
-            ctx.fillStyle = `rgba(4, 5, 8, ${0.96 * smoothStrength})`;
-            ctx.beginPath();
-            ctx.arc(bx, by, br, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = `rgba(180, 235, 240, ${0.24 * smoothStrength})`;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
-          }
+            // Curl/braid phase along each strand so neighboring strands weave & cross tightly
+            const phaseA = t * 0.0042 + i * 0.95;
+            const phaseB = t * 0.0054 - i * 1.15;
+            const amp1 = (compact ? 7 : 11) * smoothStrength * (1 - Math.abs(norm) * 0.45);
+            const amp2 = (compact ? 6 : 9.5) * smoothStrength;
 
-          // Two organic side sticky strands curving into the tip blob
-          for (const side of [-1, 1]) {
-            const sx = anchorX + nx * (rootR * 0.85 * side);
-            const sy = anchorY + ny * (rootR * 0.85 * side);
-            const cx = midX + nx * ((waistR + 18) * side + wobble2 * 0.5);
-            const cy = midY + ny * ((waistR + 18) * side + wobble2 * 0.5);
+            const c1x = anchorX + dx * 0.33 + nx * (spread * 0.55 + Math.sin(phaseA) * amp1);
+            const c1y = anchorY + dy * 0.33 + ny * (spread * 0.55 + Math.sin(phaseA) * amp1);
 
-            ctx.strokeStyle = `rgba(3, 4, 6, ${0.94 * smoothStrength})`;
-            ctx.lineWidth = (compact ? 5.5 : 8.5) * smoothStrength;
-            ctx.lineCap = "round";
+            const c2x = anchorX + dx * 0.68 + nx * (spread * 0.22 + Math.cos(phaseB) * amp2);
+            const c2y = anchorY + dy * 0.68 + ny * (spread * 0.22 + Math.cos(phaseB) * amp2);
+
+            const ex = tx + nx * (norm * 5 * smoothStrength);
+            const ey = ty + ny * (norm * 5 * smoothStrength);
+
+            // Pitch-black thick curly strand
+            const width = (compact ? 4.2 : 5.6) * (1.15 - Math.abs(norm) * 0.55) * (0.5 + 0.5 * smoothStrength);
+            ctx.strokeStyle = `rgba(4, 5, 8, ${0.96 * smoothStrength})`;
+            ctx.lineWidth = width;
             ctx.beginPath();
             ctx.moveTo(sx, sy);
-            ctx.quadraticCurveTo(cx, cy, tx, ty);
+            ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
             ctx.stroke();
 
-            ctx.strokeStyle = `rgba(210, 245, 248, ${0.26 * smoothStrength})`;
-            ctx.lineWidth = 1.3 * smoothStrength;
-            ctx.beginPath();
-            ctx.moveTo(sx + 1, sy - 1);
-            ctx.quadraticCurveTo(cx + 1, cy - 1, tx, ty);
-            ctx.stroke();
+            // Subtle glossy specular edge on every other strand so the intertwined curls read clearly on dark gray
+            if (i % 2 === 0) {
+              ctx.shadowBlur = 0;
+              ctx.strokeStyle = `rgba(170, 224, 228, ${0.24 * smoothStrength})`;
+              ctx.lineWidth = 1.05;
+              ctx.beginPath();
+              ctx.moveTo(sx + nx * 1.2, sy + ny * 1.2);
+              ctx.bezierCurveTo(c1x + nx * 1.2, c1y + ny * 1.2, c2x + nx * 1.1, c2y + ny * 1.1, ex, ey);
+              ctx.stroke();
+            }
           }
 
-          // Bright wet specular catchlight on the thick liquid bead at the cursor
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.46 * smoothStrength})`;
+          // Tight braided knot right at the cursor tip
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = `rgba(4, 5, 8, ${0.98 * smoothStrength})`;
           ctx.beginPath();
-          ctx.ellipse(tx - tipR * 0.3, ty - tipR * 0.32, tipR * 0.32, tipR * 0.18, -0.5, 0, Math.PI * 2);
+          ctx.arc(tx, ty, (compact ? 7.5 : 10) * smoothStrength, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.strokeStyle = `rgba(160, 222, 224, ${0.34 * smoothStrength})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
           ctx.restore();
         }
       }

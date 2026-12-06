@@ -5,7 +5,6 @@ import {
   Download,
   Github,
   HardDrive,
-  Keyboard,
   Menu,
   ShieldCheck,
   Sparkles,
@@ -91,12 +90,29 @@ const STUDIO_ROWS = [
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [studioHe, setStudioHe] = useState(true);
+  const [studioHe, setStudioHe] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [releaseSizes, setReleaseSizes] = useState({
     online: "76 MB",
     offline: "640 MB",
   });
+
+  // Auto-looping screen translation demo (behaves like a clean looping GIF)
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setStudioHe(true);
+      return;
+    }
+
+    let timer: number;
+    const toggleLoop = (nextHe: boolean) => {
+      setStudioHe(nextHe);
+      timer = window.setTimeout(() => toggleLoop(!nextHe), nextHe ? 3600 : 2100);
+    };
+    timer = window.setTimeout(() => toggleLoop(true), 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     fetch(
@@ -221,11 +237,6 @@ export function App() {
           {/* HERO */}
           <section className="hero-section">
             <div className="hero-inner">
-              <div className="hero-kicker">
-                <span className="kicker-dot" aria-hidden="true" />
-                <span>מתרגם מסך מקומי ל-Windows 10 / 11</span>
-              </div>
-
               {/* Transparent Animated Logo (20s loop, Y -> Yos! -> Yos Translate !) */}
               <YosTranslateLogo variant="hero" />
 
@@ -267,7 +278,7 @@ export function App() {
               </div>
             </div>
 
-            {/* Interactive CloudDesk Studio Live Preview Card */}
+            {/* Auto-Looping CloudDesk Studio Screen Preview (keeps exact LTR layout, translates text in place + colorful orbiting screen border) */}
             <motion.div
               className="studio-stage-wrap"
               initial={{ opacity: 0, y: 18 }}
@@ -275,29 +286,14 @@ export function App() {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="studio-topbar">
-                <span className="studio-caption">
-                  סימולציה חיה של חלון עבודה ברקע: נסו לכבות ולהדליק את התרגום
-                </span>
-                <button
-                  type="button"
-                  className={`studio-toggle-btn ${studioHe ? "is-on" : ""}`}
-                  onClick={() => setStudioHe((v) => !v)}
-                >
-                  <Keyboard size={15} />
-                  <span>
-                    {studioHe
-                      ? "תרגום חי פעיל — לחץ להצגת המקור באנגלית"
-                      : "כבוי — לחץ להפעלת התרגום בעברית"}
-                  </span>
-                  <kbd dir="ltr">Right Ctrl + ←</kbd>
-                </button>
-              </div>
-
               <div
                 className={`studio-frame ${studioHe ? "is-translated" : ""}`}
-                dir={studioHe ? "rtl" : "ltr"}
+                dir="ltr"
               >
+                <span
+                  className={`studio-screen-beam ${studioHe ? "is-active" : ""}`}
+                  aria-hidden="true"
+                />
                 <div className="studio-chrome">
                   <div className="chrome-dots" aria-hidden="true">
                     <span />
@@ -310,35 +306,37 @@ export function App() {
                   <span
                     className={`chrome-pill ${studioHe ? "is-live" : ""}`}
                   >
-                    {studioHe ? "מצב עברית פעיל" : "English Source"}
+                    <bdi>{studioHe ? "מצב עברית פעיל" : "English Source"}</bdi>
                   </span>
                 </div>
 
                 <div className="studio-body">
                   <aside className="studio-side">
                     <div className="side-item is-active">
-                      {studioHe ? "סקירה כללית" : "Overview"}
+                      <bdi>{studioHe ? "סקירה כללית" : "Overview"}</bdi>
                     </div>
                     <div className="side-item">
-                      {studioHe ? "שירותי רקע" : "Background Services"}
+                      <bdi>{studioHe ? "שירותי רקע" : "Background Services"}</bdi>
                     </div>
                     <div className="side-item">
-                      {studioHe ? "מדדי מעבד" : "CPU Metrics"}
+                      <bdi>{studioHe ? "מדדי מעבד" : "CPU Metrics"}</bdi>
                     </div>
                     <div className="side-item">
-                      {studioHe ? "העדפות שמורות" : "Preferences"}
+                      <bdi>{studioHe ? "העדפות שמורות" : "Preferences"}</bdi>
                     </div>
                   </aside>
 
                   <div className="studio-content">
                     <div className="studio-content-head">
                       <h2>
-                        {studioHe
-                          ? "ניטור מערכת ומצב מודל מקומי"
-                          : "Workspace Status & Local Runtime"}
+                        <bdi>
+                          {studioHe
+                            ? "ניטור מערכת ומצב מודל מקומי"
+                            : "Workspace Status & Local Runtime"}
+                        </bdi>
                       </h2>
                       <span className="edge-tag">
-                        {studioHe ? "רץ מקומית" : "Local Node"}
+                        <bdi>{studioHe ? "רץ מקומית" : "Local Node"}</bdi>
                       </span>
                     </div>
 
@@ -346,7 +344,7 @@ export function App() {
                       {STUDIO_ROWS.map((row, idx) => (
                         <div key={idx} className="studio-row">
                           <span className="row-dot" aria-hidden="true" />
-                          <span>{studioHe ? row.he : row.en}</span>
+                          <bdi>{studioHe ? row.he : row.en}</bdi>
                         </div>
                       ))}
                     </div>
@@ -385,7 +383,7 @@ export function App() {
             </div>
           </section>
 
-          {/* INTERACTIVE 3-TAB SHOWCASE (#ways) */}
+          {/* 3 INNOVATION CARDS (#ways) */}
           <section id="ways" className="section-wrap">
             <div className="section-header">
               <span className="section-kicker">מה קורה מאחורי הקלעים</span>
@@ -395,9 +393,7 @@ export function App() {
                 בתוך התוכנה שבה אתם עובדים.
               </p>
             </div>
-            <div className="panel-shell corner-accent">
-              <InteractiveWaysDemo />
-            </div>
+            <InteractiveWaysDemo />
           </section>
 
           {/* BEFORE / AFTER SLIDER (#ba) */}

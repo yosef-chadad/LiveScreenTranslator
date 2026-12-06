@@ -616,8 +616,8 @@ kbd {
 
 .venom-canvas {
   position: absolute;
-  left: -230px;
-  top: -230px;
+  left: -165px;
+  top: -165px;
   pointer-events: none;
   z-index: 0;
 }
@@ -778,11 +778,12 @@ kbd {
 }
 
 .studio-frame {
+  position: relative;
   border-radius: var(--radius-lg);
-  background: rgba(22, 24, 29, 0.7);
+  background: rgba(22, 24, 29, 0.72);
   backdrop-filter: blur(18px) saturate(130%);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
   transition: transform 0.24s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -792,8 +793,38 @@ kbd {
 }
 
 .studio-frame.is-translated {
-  border-color: rgba(44, 156, 146, 0.6);
-  box-shadow: 0 0 0 1px rgba(37, 88, 148, 0.35), 0 18px 46px rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.46);
+}
+
+/* Multi-color matte orbiting border around the full screen frame (colorful, low bloom) */
+.studio-screen-beam {
+  position: absolute;
+  inset: 0;
+  padding: 2.2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    #2ca69c 0deg,
+    #2b6cb0 68deg,
+    #5b67ca 132deg,
+    #865cc2 195deg,
+    #c06b84 252deg,
+    #3597a8 308deg,
+    #2ca69c 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  animation: beamOrbit 5.5s linear infinite;
+}
+
+.studio-screen-beam.is-active {
+  opacity: 0.78;
 }
 
 .studio-chrome {
@@ -994,10 +1025,108 @@ kbd {
   border-radius: var(--radius-lg);
 }
 
-/* Interactive Ways Demo */
-.ways-shell {
+/* Three Side-by-Side Innovation Cards with Orbiting Perimeter Light Beams */
+.ways-cards-grid {
   display: grid;
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.way-card {
+  position: relative;
+  padding: 26px 22px;
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.card-beam-ring {
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.42) 24deg,
+    rgba(44, 156, 146, 0.85) 56deg,
+    rgba(37, 88, 148, 0.75) 90deg,
+    transparent 125deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: beamOrbit 5.2s linear infinite;
+}
+
+.card-beam-ring--blue {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    rgba(37, 88, 148, 0.88) 34deg,
+    rgba(44, 156, 146, 0.78) 74deg,
+    rgba(255, 255, 255, 0.38) 104deg,
+    transparent 138deg,
+    transparent 360deg
+  );
+  animation-duration: 5.8s;
+  animation-direction: reverse;
+}
+
+.way-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.way-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(34, 38, 47, 0.9);
+  border: 1px solid rgba(44, 156, 146, 0.35);
+  color: #d7e7e6;
+  display: grid;
+  place-items: center;
+}
+
+.way-num {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--matte-turquoise);
+}
+
+.way-card h3 {
+  margin: 0;
+  font-size: 18.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.way-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.way-card-foot {
+  margin-top: 6px;
+}
+
+.way-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(20, 23, 29, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: #cbd5e1;
 }
 
 .ways-tabs {
@@ -1625,6 +1754,7 @@ kbd {
 
   .studio-body,
   .ways-grid,
+  .ways-cards-grid,
   .guide-grid,
   .download-grid {
     grid-template-columns: 1fr;
