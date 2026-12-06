@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, HardDriveDownload, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { Check, HardDriveDownload, Loader2 } from "lucide-react";
 
 interface GooeyOfflineButtonProps {
   href: string;
@@ -8,11 +8,15 @@ interface GooeyOfflineButtonProps {
 }
 
 /**
- * Morphing gooey download pill with live preparation progress readout
- * (implements custom button style #3 from user preferences).
+ * Native <a> download link styled with morphing gooey fill progress so iOS Safari,
+ * Microsoft Edge and Chrome trigger downloads reliably on the synchronous click event.
  */
-export function GooeyOfflineButton({ href, sizeLabel, fullWidth = false }: GooeyOfflineButtonProps) {
-  const [phase, setPhase] = useState<'idle' | 'preparing' | 'done'>('idle');
+export function GooeyOfflineButton({
+  href,
+  sizeLabel,
+  fullWidth = false,
+}: GooeyOfflineButtonProps) {
+  const [phase, setPhase] = useState<"idle" | "preparing" | "done">("idle");
   const [pct, setPct] = useState(0);
   const timerRef = useRef<number | null>(null);
 
@@ -23,69 +27,68 @@ export function GooeyOfflineButton({ href, sizeLabel, fullWidth = false }: Gooey
   }, []);
 
   const triggerDownload = () => {
-    if (phase === 'preparing') return;
-    setPhase('preparing');
-    setPct(8);
+    if (phase === "preparing") return;
+    setPhase("preparing");
+    setPct(12);
 
     if (timerRef.current) window.clearInterval(timerRef.current);
-    let current = 8;
+    let current = 12;
     timerRef.current = window.setInterval(() => {
-      current += 18;
+      current += 22;
       if (current >= 100) {
         if (timerRef.current) window.clearInterval(timerRef.current);
         setPct(100);
-        setPhase('done');
-
-        const a = document.createElement('a');
-        a.href = href;
-        a.download = '';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
+        setPhase("done");
         window.setTimeout(() => {
-          setPhase('idle');
+          setPhase("idle");
           setPct(0);
         }, 3200);
       } else {
         setPct(current);
       }
-    }, 95);
+    }, 85);
   };
 
   return (
-    <button
-      type="button"
+    <a
+      href={href}
+      download=""
+      target="_blank"
+      rel="noopener noreferrer"
       onClick={triggerDownload}
-      className={`gooey-btn is-${phase} ${fullWidth ? 'is-full' : ''}`}
+      className={`gooey-btn is-${phase} ${fullWidth ? "is-full" : ""}`}
       aria-live="polite"
     >
       <span className="btn-beam-ring btn-beam-ring--blue" aria-hidden="true" />
       <span
         className="gooey-fill"
-        style={{ transform: `scaleX(${phase === 'idle' ? 0 : pct / 100})` }}
+        style={{ transform: `scaleX(${phase === "idle" ? 0 : pct / 100})` }}
         aria-hidden="true"
       />
       <span className="gooey-content">
-        {phase === 'idle' && (
+        {phase === "idle" && (
           <>
             <HardDriveDownload size={18} strokeWidth={1.75} />
-            <span>הורד חבילה מלאה ללא אינטרנט (<bdi>{sizeLabel}</bdi>)</span>
+            <span>
+              הורד חבילה מלאה ללא אינטרנט (<bdi>{sizeLabel}</bdi>)
+            </span>
           </>
         )}
-        {phase === 'preparing' && (
+        {phase === "preparing" && (
           <>
             <Loader2 size={18} className="spin-icon" />
-            <span>מכין חבילת אופליין מלאה... <bdi className="tabular">{pct}%</bdi></span>
+            <span>
+              מכין חבילת אופליין מלאה... <bdi className="tabular">{pct}%</bdi>
+            </span>
           </>
         )}
-        {phase === 'done' && (
+        {phase === "done" && (
           <>
             <Check size={18} strokeWidth={2.2} />
             <span>ההורדה החלה (ארוז ל-USB)</span>
           </>
         )}
       </span>
-    </button>
+    </a>
   );
 }
