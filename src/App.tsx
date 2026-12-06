@@ -21,10 +21,10 @@ import { InteractiveWaysDemo } from "./components/InteractiveWaysDemo";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 
 const ONLINE_URL =
-  "https://github.com/yosef-chadad/LiveScreenTranslator/releases/download/v1.1.0/YosTranslate-Setup.exe";
+  "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Setup.exe";
 const OFFLINE_URL =
-  "https://github.com/yosef-chadad/LiveScreenTranslator/releases/download/v1.1.0/YosTranslate-Offline-Setup.exe";
-const GITHUB_URL = "https://github.com/yosef-chadad/LiveScreenTranslator";
+  "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Offline-Setup.exe";
+const GITHUB_URL = "https://github.com/yosef-chadad/YosTranslate";
 const GITHUB_PROFILE_URL = "https://github.com/yosef-chadad";
 
 function CountStat({
@@ -116,7 +116,7 @@ export function App() {
 
   useEffect(() => {
     fetch(
-      "https://api.github.com/repos/yosef-chadad/LiveScreenTranslator/releases/tags/v1.1.0"
+      "https://api.github.com/repos/yosef-chadad/YosTranslate/releases/tags/v1.1.0"
     )
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
