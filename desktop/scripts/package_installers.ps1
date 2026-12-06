@@ -127,15 +127,15 @@ function New-SelfExtractingSetup {
 }
 
 # 7. Build Online Setup EXE
-$onlineExe = Join-Path $releaseDir 'LiveScreenTranslator-Setup.exe'
+$onlineExe = Join-Path $releaseDir 'YosTranslate-Setup.exe'
 $modelsStage = Join-Path $payloadDir 'models'
 if (Test-Path $modelsStage) { Remove-Item $modelsStage -Recurse -Force }
-Write-Host "Packing LiveScreenTranslator-Setup.exe (Online installer)..."
+Write-Host "Packing YosTranslate-Setup.exe (Online installer)..."
 New-SelfExtractingSetup -SourceDir $payloadDir -OutExe $onlineExe -CompressionLevel 1
 Write-Host ("Built Online Setup: {0:N1} MB" -f ((Get-Item $onlineExe).Length / 1MB))
 
 # 8. Build Full Offline Setup EXE (includes NLLB-200-600M int8 model)
-$offlineExe = Join-Path $releaseDir 'LiveScreenTranslator-Offline-Setup.exe'
+$offlineExe = Join-Path $releaseDir 'YosTranslate-Offline-Setup.exe'
 if (-not $SkipOfflineBundle) {
     $modelTarget = Join-Path $modelsStage 'nllb-200-600m-int8'
     New-Item -ItemType Directory -Force $modelTarget | Out-Null
@@ -157,23 +157,23 @@ if (-not $SkipOfflineBundle) {
         }
     }
 
-    Write-Host "Packing LiveScreenTranslator-Offline-Setup.exe (Full offline installer)..."
+    Write-Host "Packing YosTranslate-Offline-Setup.exe (Full offline installer)..."
     New-SelfExtractingSetup -SourceDir $payloadDir -OutExe $offlineExe -CompressionLevel 0
     Write-Host ("Built Offline Setup: {0:N1} MB" -f ((Get-Item $offlineExe).Length / 1MB))
 }
 
 # 9. Generate release manifest
 $manifest = @{
-    version = "1.0.0"
+    version = "1.1.0"
     online = @{
-        filename = "LiveScreenTranslator-Setup.exe"
+        filename = "YosTranslate-Setup.exe"
         bytes = (Get-Item $onlineExe).Length
         sha256 = (Get-FileHash $onlineExe -Algorithm SHA256).Hash.ToLower()
     }
 }
 if (Test-Path $offlineExe) {
     $manifest.offline = @{
-        filename = "LiveScreenTranslator-Offline-Setup.exe"
+        filename = "YosTranslate-Offline-Setup.exe"
         bytes = (Get-Item $offlineExe).Length
         sha256 = (Get-FileHash $offlineExe -Algorithm SHA256).Hash.ToLower()
     }

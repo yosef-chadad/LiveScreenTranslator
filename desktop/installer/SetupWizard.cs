@@ -249,7 +249,7 @@ namespace LiveScreenTranslatorSetup
             if (_dpi < 1f) _dpi = 1f;
 
             AutoScaleMode = AutoScaleMode.None;
-            Text = "אשף ההתקנה — LiveScreenTranslator";
+            Text = "אשף ההתקנה — YosTranslate";
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = false;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -389,7 +389,7 @@ namespace LiveScreenTranslatorSetup
 
             var brandTitle = new Label
             {
-                Text = "LiveScreenTranslator",
+                Text = "YosTranslate",
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 Location = P(530, 14),
@@ -450,7 +450,7 @@ namespace LiveScreenTranslatorSetup
 
             var h1 = new Label
             {
-                Text = "ברוכים הבאים ל-LiveScreenTranslator",
+                Text = "ברוכים הבאים ל-YosTranslate",
                 Font = new Font("Segoe UI", 16.5f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 Location = P(32, 32),
@@ -570,7 +570,7 @@ namespace LiveScreenTranslatorSetup
             string defaultDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Programs",
-                "LiveScreenTranslator"
+                "YosTranslate"
             );
             _txtPath = new TextBox
             {
@@ -601,14 +601,14 @@ namespace LiveScreenTranslatorSetup
             {
                 using (var dlg = new FolderBrowserDialog())
                 {
-                    dlg.Description = "בחר תיקייה להתקנת LiveScreenTranslator";
+                    dlg.Description = "בחר תיקייה להתקנת YosTranslate";
                     dlg.SelectedPath = _txtPath.Text;
                     if (dlg.ShowDialog(this) == DialogResult.OK)
                     {
                         string chosen = dlg.SelectedPath;
-                        if (!chosen.EndsWith("LiveScreenTranslator", StringComparison.OrdinalIgnoreCase))
+                        if (!chosen.EndsWith("YosTranslate", StringComparison.OrdinalIgnoreCase))
                         {
-                            chosen = Path.Combine(chosen, "LiveScreenTranslator");
+                            chosen = Path.Combine(chosen, "YosTranslate");
                         }
                         _txtPath.Text = chosen;
                     }
@@ -709,7 +709,7 @@ namespace LiveScreenTranslatorSetup
 
             var title = new Label
             {
-                Text = "מתקין את LiveScreenTranslator במערכת...",
+                Text = "מתקין את YosTranslate במערכת...",
                 Font = new Font("Segoe UI", 15.5f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 Location = P(32, 36),
@@ -799,7 +799,7 @@ namespace LiveScreenTranslatorSetup
 
             var guideText = new Label
             {
-                Text = "התוכנה LiveScreenTranslator פועלת כעת ברקע של המחשב ומוכנה לעבודה.\nלהפעלה או להפסקה של התרגום החי בכל רגע, לחצו במקביל על Ctrl ימני + חץ שמאלה (←).\nלחיצה חוזרת מכבה את התרגום מיידית.",
+                Text = "התוכנה YosTranslate פועלת כעת ברקע של המחשב ומוכנה לעבודה.\nלהפעלה או להפסקה של התרגום החי בכל רגע, לחצו במקביל על Ctrl ימני + חץ שמאלה (←).\nלחיצה חוזרת מכבה את התרגום מיידית.",
                 Font = new Font("Segoe UI", 9.6f),
                 ForeColor = TextPrimary,
                 Location = P(32, 58),
@@ -1046,24 +1046,24 @@ namespace LiveScreenTranslatorSetup
 
             if (addStartMenu)
             {
-                string smDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "LiveScreenTranslator");
+                string smDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "YosTranslate");
                 Directory.CreateDirectory(smDir);
-                CreateShortcut(Path.Combine(smDir, "LiveScreenTranslator.lnk"), launcherExe, "", installDir, iconPath, "הפעל מתרגם מסך חי");
-                CreateShortcut(Path.Combine(smDir, "מדריך שימוש מהיר.lnk"), launcherExe, "--guide", installDir, iconPath, "איך משתמשים ב-LiveScreenTranslator");
-                CreateShortcut(Path.Combine(smDir, "הסר את LiveScreenTranslator.lnk"), launcherExe, "--uninstall", installDir, iconPath, "הסרת התוכנה מהמחשב");
+                CreateShortcut(Path.Combine(smDir, "YosTranslate.lnk"), launcherExe, "", installDir, iconPath, "הפעל מתרגם מסך חי");
+                CreateShortcut(Path.Combine(smDir, "מדריך שימוש מהיר.lnk"), launcherExe, "--guide", installDir, iconPath, "איך משתמשים ב-YosTranslate");
+                CreateShortcut(Path.Combine(smDir, "הסר את YosTranslate.lnk"), launcherExe, "--uninstall", installDir, iconPath, "הסרת התוכנה מהמחשב");
             }
 
             if (addDesktop)
             {
                 string desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                CreateShortcut(Path.Combine(desktopDir, "LiveScreenTranslator.lnk"), launcherExe, "", installDir, iconPath, "הפעל מתרגם מסך חי");
+                CreateShortcut(Path.Combine(desktopDir, "YosTranslate.lnk"), launcherExe, "", installDir, iconPath, "הפעל מתרגם מסך חי");
             }
 
             using (var uninst = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\LiveScreenTranslator"))
             {
-                uninst.SetValue("DisplayName", "LiveScreenTranslator");
-                uninst.SetValue("DisplayVersion", "1.0.0");
-                uninst.SetValue("Publisher", "Yos | LiveScreenTranslator");
+                uninst.SetValue("DisplayName", "YosTranslate");
+                uninst.SetValue("DisplayVersion", "1.1.0");
+                uninst.SetValue("Publisher", "Yos | YosTranslate");
                 uninst.SetValue("DisplayIcon", iconPath);
                 uninst.SetValue("InstallLocation", installDir);
                 uninst.SetValue("UninstallString", "\"" + launcherExe + "\" --uninstall");

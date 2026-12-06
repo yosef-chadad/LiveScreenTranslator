@@ -49,7 +49,7 @@ namespace LiveScreenTranslatorLauncher
             {
                 MessageBox.Show(
                     "קובצי התוכנה חסרים. מומלץ להריץ את ההתקנה מחדש.",
-                    "LiveScreenTranslator",
+                    "YosTranslate",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning,
                     MessageBoxDefaultButton.Button1,
@@ -72,8 +72,8 @@ namespace LiveScreenTranslatorLauncher
         private static void RunUninstall(string baseDir)
         {
             var confirm = MessageBox.Show(
-                "האם להסיר את LiveScreenTranslator מן המחשב?\nפעולה זו תסגור את התוכנה, תסיר אותה מהפעלת Windows ותמחק את קובצי התוכנה והמודל המקומי.",
-                "הסרת LiveScreenTranslator",
+                "האם להסיר את YosTranslate מן המחשב?\nפעולה זו תסגור את התוכנה, תסיר אותה מהפעלת Windows ותמחק את קובצי התוכנה והמודל המקומי.",
+                "הסרת YosTranslate",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2,
@@ -120,10 +120,12 @@ namespace LiveScreenTranslatorLauncher
                     if (uninst != null) uninst.DeleteSubKeyTree("LiveScreenTranslator", false);
                 }
 
-                string startupLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "LiveScreenTranslator.lnk");
+                string startupLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "YosTranslate.lnk");
                 if (File.Exists(startupLnk)) File.Delete(startupLnk);
+                string oldStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "LiveScreenTranslator.lnk");
+                if (File.Exists(oldStartup)) File.Delete(oldStartup);
 
-                string startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "LiveScreenTranslator");
+                string startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "YosTranslate");
                 if (Directory.Exists(startMenuDir)) Directory.Delete(startMenuDir, true);
 
                 if (Directory.Exists(localData)) Directory.Delete(localData, true);
@@ -142,7 +144,7 @@ namespace LiveScreenTranslatorLauncher
                 Process.Start(cmd);
 
                 MessageBox.Show(
-                    "LiveScreenTranslator הוסר בהצלחה מהמחשב.",
+                    "YosTranslate הוסר בהצלחה מהמחשב.",
                     "ההסרה הושלמה",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information,
@@ -175,7 +177,7 @@ namespace LiveScreenTranslatorLauncher
             if (_dpi < 1f) _dpi = 1f;
 
             AutoScaleMode = AutoScaleMode.None;
-            Text = "איך משתמשים? — LiveScreenTranslator";
+            Text = "איך משתמשים? — YosTranslate";
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = false;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -195,7 +197,7 @@ namespace LiveScreenTranslatorLauncher
 
             var title = new Label
             {
-                Text = "מדריך שימוש מהיר — LiveScreenTranslator",
+                Text = "מדריך שימוש מהיר — YosTranslate",
                 Font = new Font("Segoe UI", 15f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(20, 216, 196),
                 Location = new Point(S(32), S(24)),

@@ -5,3 +5,9 @@ desktop/build/
 __pycache__/
 *.pyc
 *.tmp.zip
+
+.vercel
+.env*
+
+desktop/assets/screen_en.png
+desktop/assets/screen_he.png

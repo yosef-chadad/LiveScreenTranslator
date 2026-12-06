@@ -92,7 +92,7 @@ class LiveTranslatorController(QObject):
 
     def _setup_tray(self) -> None:
         self._tray = QSystemTrayIcon(_create_tray_icon(), self)
-        self._tray.setToolTip(f"{APP_NAME} — לחץ Right Ctrl + Left Arrow להפעלה/כיבוי")
+        self._tray.setToolTip("YosTranslate — לחץ Right Ctrl + Left Arrow להפעלה/כיבוי")
 
         menu = QMenu()
         menu.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -125,7 +125,7 @@ class LiveTranslatorController(QObject):
             except Exception:
                 pass
         self._tray.showMessage(
-            "מדריך מהיר — LiveScreenTranslator",
+            "מדריך מהיר — YosTranslate",
             "להפעלה או הפסקה של התרגום לחצו על Right Ctrl + חץ שמאלה (◄).",
             QSystemTrayIcon.MessageIcon.Information,
             5000,
