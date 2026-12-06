@@ -590,9 +590,10 @@ export function App() {
         <footer className="site-footer">
           <div className="footer-inner">
             <YosTranslateLogo variant="nav" />
-            <span>
-              תרגום מסך חי ומקומי ל-Windows • בנוי ומתוחזק על ידי יוסי
-            </span>
+            <div className="footer-credit">
+              <span>בנוי ומתוחזק על ידי</span>
+              <YosTranslateLogo variant="company" />
+            </div>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer">
               GitHub Repository
             </a>
