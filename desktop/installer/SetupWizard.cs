@@ -137,7 +137,7 @@ namespace LiveScreenTranslatorSetup
             Rectangle rect = new Rectangle(1, 1, Width - 3, Height - 3);
             using (GraphicsPath path = WizardForm.CreateRoundPath(rect, CornerRadius))
             {
-                Color c = Enabled ? (_hover ? HoverColor : FillColor) : Color.FromArgb(40, 54, 76);
+                Color c = Enabled ? (_hover ? HoverColor : FillColor) : Color.FromArgb(36, 40, 48);
                 using (var brush = new SolidBrush(c))
                 {
                     e.Graphics.FillPath(brush, path);
@@ -181,12 +181,12 @@ namespace LiveScreenTranslatorSetup
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            e.Graphics.Clear(Parent != null ? Parent.BackColor : Color.FromArgb(14, 23, 38));
+            e.Graphics.Clear(Parent != null ? Parent.BackColor : Color.FromArgb(18, 20, 23));
 
             Rectangle track = new Rectangle(0, 0, Width - 1, Height - 1);
             using (var trackPath = WizardForm.CreateRoundPath(track, Height / 2))
-            using (var trackBrush = new SolidBrush(Color.FromArgb(22, 34, 54)))
-            using (var borderPen = new Pen(Color.FromArgb(38, 56, 86), 1f))
+            using (var trackBrush = new SolidBrush(Color.FromArgb(26, 29, 36)))
+            using (var borderPen = new Pen(Color.FromArgb(46, 52, 62), 1f))
             {
                 e.Graphics.FillPath(trackBrush, trackPath);
                 e.Graphics.DrawPath(borderPen, trackPath);
@@ -197,7 +197,7 @@ namespace LiveScreenTranslatorSetup
                 int fillW = Math.Max(Height, (int)Math.Round((Width - 2) * (_value / 100.0)));
                 Rectangle fill = new Rectangle(1, 1, fillW, Height - 3);
                 using (var fillPath = WizardForm.CreateRoundPath(fill, (Height - 2) / 2))
-                using (var grad = new LinearGradientBrush(fill, Color.FromArgb(20, 216, 196), Color.FromArgb(56, 152, 255), 0f))
+                using (var grad = new LinearGradientBrush(fill, Color.FromArgb(44, 156, 146), Color.FromArgb(37, 88, 148), 0f))
                 {
                     e.Graphics.FillPath(grad, fillPath);
                 }
@@ -207,14 +207,14 @@ namespace LiveScreenTranslatorSetup
 
     internal sealed class WizardForm : Form
     {
-        private static readonly Color BgWindow = Color.FromArgb(18, 20, 24);
-        private static readonly Color BgCard = Color.FromArgb(24, 27, 32);
-        private static readonly Color BorderSubtle = Color.FromArgb(44, 48, 56);
-        private static readonly Color AccentTurquoise = Color.FromArgb(42, 168, 158);
-        private static readonly Color AccentTurquoiseHover = Color.FromArgb(56, 188, 178);
-        private static readonly Color AccentBlue = Color.FromArgb(38, 96, 168);
-        private static readonly Color TextPrimary = Color.FromArgb(242, 244, 248);
-        private static readonly Color TextSecondary = Color.FromArgb(166, 174, 186);
+        private static readonly Color BgWindow = Color.FromArgb(18, 20, 23);
+        private static readonly Color BgCard = Color.FromArgb(25, 28, 34);
+        private static readonly Color BorderSubtle = Color.FromArgb(44, 49, 58);
+        private static readonly Color AccentTurquoise = Color.FromArgb(44, 156, 146);
+        private static readonly Color AccentTurquoiseHover = Color.FromArgb(54, 176, 165);
+        private static readonly Color AccentBlue = Color.FromArgb(37, 88, 148);
+        private static readonly Color TextPrimary = Color.FromArgb(243, 244, 246);
+        private static readonly Color TextSecondary = Color.FromArgb(156, 163, 175);
 
         private readonly float _dpi;
         private long _payloadOffset = -1;
@@ -363,7 +363,8 @@ namespace LiveScreenTranslatorSetup
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 var r = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
                 using (var p = CreateRoundPath(r, S(14)))
-                using (var pen = new Pen(BorderSubtle, 1.2f))
+                using (var borderBrush = new LinearGradientBrush(r, Color.FromArgb(125, 44, 156, 146), Color.FromArgb(125, 37, 88, 148), 35f))
+                using (var pen = new Pen(borderBrush, 1.3f))
                 {
                     e.Graphics.DrawPath(pen, p);
                 }
@@ -377,7 +378,7 @@ namespace LiveScreenTranslatorSetup
             {
                 Location = P(0, 0),
                 Size = Z(820, 74),
-                BackColor = Color.FromArgb(16, 26, 43)
+                BackColor = Color.FromArgb(22, 25, 31)
             };
             topBar.Paint += (s, e) =>
             {
@@ -387,27 +388,15 @@ namespace LiveScreenTranslatorSetup
                 }
             };
 
-            var brandTitle = new Label
+            var topLogo = new PictureBox
             {
-                Text = "YosTranslate",
-                Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Location = P(530, 14),
-                Size = Z(260, 26),
-                TextAlign = ContentAlignment.MiddleRight,
-                RightToLeft = RightToLeft.No
+                Location = P(618, 12),
+                Size = Z(176, 50),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+                Image = LoadEmbeddedImage("icon.png")
             };
-            var brandSub = new Label
-            {
-                Text = "מתרגם מסך חי • אופליין ופרטי",
-                Font = new Font("Segoe UI", 8.5f),
-                ForeColor = AccentTurquoise,
-                Location = P(520, 42),
-                Size = Z(270, 20),
-                TextAlign = ContentAlignment.MiddleRight
-            };
-            topBar.Controls.Add(brandTitle);
-            topBar.Controls.Add(brandSub);
+            topBar.Controls.Add(topLogo);
 
             string[] names = { "1. ברוכים הבאים", "2. הגדרות", "3. התקנה", "4. מדריך שימוש" };
             int pillW = 108;
@@ -424,7 +413,7 @@ namespace LiveScreenTranslatorSetup
                     Size = Z(pillW, 28),
                     TextAlign = ContentAlignment.MiddleCenter,
                     ForeColor = TextSecondary,
-                    BackColor = Color.FromArgb(22, 34, 54)
+                    BackColor = Color.FromArgb(30, 34, 42)
                 };
                 _stepPills[visualIdx] = lbl;
                 topBar.Controls.Add(lbl);
@@ -477,7 +466,7 @@ namespace LiveScreenTranslatorSetup
                     : "מהדורה מקוונת חכמה — האשף יתקין את התוכנה ויוריד את המודל המקומי (~630 MB) באופן חד-פעמי",
                 Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
                 ForeColor = _isOfflinePackage ? AccentTurquoise : AccentBlue,
-                BackColor = Color.FromArgb(14, 24, 40),
+                BackColor = Color.FromArgb(22, 25, 31),
                 Location = P(32, 144),
                 Size = Z(696, 44),
                 TextAlign = ContentAlignment.MiddleCenter
@@ -527,8 +516,8 @@ namespace LiveScreenTranslatorSetup
                 Location = P(670, 452),
                 Size = Z(120, 46),
                 CornerRadius = S(11),
-                FillColor = Color.FromArgb(24, 36, 56),
-                HoverColor = Color.FromArgb(32, 47, 72),
+                FillColor = Color.FromArgb(32, 36, 44),
+                HoverColor = Color.FromArgb(42, 47, 58),
                 BorderColor = BorderSubtle,
                 ForeColor = TextSecondary,
                 Font = new Font("Segoe UI", 10f)
@@ -578,7 +567,7 @@ namespace LiveScreenTranslatorSetup
                 Location = P(154, 118),
                 Size = Z(574, 34),
                 Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(12, 20, 33),
+                BackColor = Color.FromArgb(18, 20, 24),
                 ForeColor = TextPrimary,
                 BorderStyle = BorderStyle.FixedSingle,
                 RightToLeft = RightToLeft.No
@@ -591,8 +580,8 @@ namespace LiveScreenTranslatorSetup
                 Location = P(32, 115),
                 Size = Z(110, 36),
                 CornerRadius = S(10),
-                FillColor = Color.FromArgb(26, 40, 64),
-                HoverColor = Color.FromArgb(35, 53, 84),
+                FillColor = Color.FromArgb(32, 36, 44),
+                HoverColor = Color.FromArgb(42, 47, 58),
                 BorderColor = AccentBlue,
                 ForeColor = TextPrimary,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
@@ -689,8 +678,8 @@ namespace LiveScreenTranslatorSetup
                 Location = P(660, 452),
                 Size = Z(130, 46),
                 CornerRadius = S(11),
-                FillColor = Color.FromArgb(24, 36, 56),
-                HoverColor = Color.FromArgb(32, 47, 72),
+                FillColor = Color.FromArgb(32, 36, 44),
+                HoverColor = Color.FromArgb(42, 47, 58),
                 BorderColor = BorderSubtle,
                 ForeColor = TextSecondary,
                 Font = new Font("Segoe UI", 10f)
@@ -814,7 +803,7 @@ namespace LiveScreenTranslatorSetup
                 Location = P(80, 136),
                 Size = Z(600, 268),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.FromArgb(14, 23, 38),
+                BackColor = Color.FromArgb(18, 20, 23),
                 Image = _gifImage
             };
             card.Controls.Add(_gifBox);
@@ -858,17 +847,17 @@ namespace LiveScreenTranslatorSetup
                 _pages[i].Visible = (i == step - 1);
                 if (i == step - 1)
                 {
-                    _stepPills[i].BackColor = Color.FromArgb(20, 216, 196);
-                    _stepPills[i].ForeColor = Color.FromArgb(9, 17, 28);
+                    _stepPills[i].BackColor = Color.FromArgb(44, 156, 146);
+                    _stepPills[i].ForeColor = Color.FromArgb(14, 18, 22);
                 }
                 else if (i < step - 1)
                 {
-                    _stepPills[i].BackColor = Color.FromArgb(24, 58, 72);
-                    _stepPills[i].ForeColor = AccentTurquoise;
+                    _stepPills[i].BackColor = Color.FromArgb(32, 54, 60);
+                    _stepPills[i].ForeColor = TextPrimary;
                 }
                 else
                 {
-                    _stepPills[i].BackColor = Color.FromArgb(22, 34, 54);
+                    _stepPills[i].BackColor = Color.FromArgb(30, 34, 42);
                     _stepPills[i].ForeColor = TextSecondary;
                 }
             }
