@@ -41,6 +41,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 92px;
+  overflow-x: clip;
 }
 
 body {
@@ -52,6 +53,11 @@ body {
   color: var(--text);
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.page-root {
+  overflow-x: clip;
 }
 
 ::selection {
@@ -715,6 +721,7 @@ button {
 
 .app-search-box {
   flex: 1;
+  min-width: 0;
   max-width: 340px;
   height: 34px;
   padding-inline: 12px;
@@ -726,6 +733,17 @@ button {
   gap: 8px;
   font-size: 13px;
   color: var(--muted);
+  overflow: hidden;
+}
+
+.app-search-box svg {
+  flex-shrink: 0;
+}
+
+.app-search-box span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-action-btn {
@@ -738,6 +756,8 @@ button {
   font-weight: 500;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .app-content {

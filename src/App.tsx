@@ -705,7 +705,9 @@ export default function App() {
 
             <div className="faq-list">
               <details open>
-                <summary>האם התוכנה שולחת צילומי מסך או טקסטים לשרת חיצוני או ל-<bdi>API</bdi>?</summary>
+                <summary>
+                  <span>האם התוכנה שולחת צילומי מסך או טקסטים לשרת חיצוני או ל-<bdi>API</bdi>?</span>
+                </summary>
                 <div className="faq-body">
                   לא. כל זיהוי הטקסט רץ מקומית במנוע ה-<bdi>OCR</bdi> של <bdi>Windows</bdi>, והתרגום
                   מתבצע על המעבד במחשב בעזרת מודל <bdi>Meta NLLB-200</bdi>. שום מידע או מפתח{' '}
@@ -714,7 +716,9 @@ export default function App() {
               </details>
 
               <details>
-                <summary>מה ההבדל בין שני כפתורי ההורדה בדף?</summary>
+                <summary>
+                  <span>מה ההבדל בין שני כפתורי ההורדה בדף?</span>
+                </summary>
                 <div className="faq-body">
                   הכפתור הראשון מוריד אשף קל (<bdi className="tabular">{onlineSize}</bdi>) שמושך את
                   מודל התרגום פעם אחת בזמן ההתקנה. הכפתור השני מוריד קובץ אופליין מלא (
@@ -724,7 +728,9 @@ export default function App() {
               </details>
 
               <details>
-                <summary>איך מפעילים, מפסיקים ומסירים את <bdi>YosTranslate</bdi> מהמחשב?</summary>
+                <summary>
+                  <span>איך מפעילים, מפסיקים ומסירים את <bdi>YosTranslate</bdi> מהמחשב?</span>
+                </summary>
                 <div className="faq-body">
                   להפעלה או הפסקה לוחצים בכל רגע על <strong><bdi dir="ltr">Ctrl</bdi> ימני + חץ שמאלה (<bdi dir="ltr">←</bdi>)</strong>.
                   להסרה מלאה נכנסים להגדרות <bdi>Windows</bdi> ← אפליקציות מותקנות ובוחרים הסר —
