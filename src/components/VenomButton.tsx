@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Loader2 } from "lucide-react";
 
 interface VenomButtonProps {
   href: string;
   children: ReactNode;
   className?: string;
+  compact?: boolean;
 }
 
 interface Drop {
@@ -16,14 +18,25 @@ interface Drop {
 }
 
 /**
- * Magnetic glossy pill button with thick sticky black Venom liquid tentacles
- * that reach smoothly from the button toward the cursor at medium proximity (~145px),
- * plus dark liquid droplets on click (custom button preference #2).
+ * Thick glossy black Venom liquid magnetic button with:
+ * - Wide medium-distance proximity detection (~220px) so thick viscous black liquid
+ *   blobs and curved symbiote bridges stretch organically toward the cursor
+ * - High-contrast wet specular highlights + subtle outer sheen so the pitch-black
+ *   liquid is clearly visible against dark graphite (#121417)
+ * - Morphing download click animation (droplet burst -> live progress fill -> checkmark)
  */
-export function VenomButton({ href, children, className = "" }: VenomButtonProps) {
+export function VenomButton({
+  href,
+  children,
+  className = "",
+  compact = false,
+}: VenomButtonProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [phase, setPhase] = useState<"idle" | "preparing" | "done">("idle");
+  const [pct, setPct] = useState(0);
+
   const pointerRef = useRef({
     x: 0,
     y: 0,
@@ -31,6 +44,13 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
     strength: 0,
   });
   const dropsRef = useRef<Drop[]>([]);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearInterval(timerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,8 +63,8 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
     if (!ctx) return;
 
     let raf = 0;
-    const pad = 155;
-    const reachRadius = 145;
+    const pad = 230;
+    const reachRadius = compact ? 175 : 220;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -63,7 +83,6 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
       const relX = e.clientX - rect.left;
       const relY = e.clientY - rect.top;
 
-      // Distance from pointer to nearest point on the pill's bounding box
       const clampedX = Math.max(0, Math.min(rect.width, relX));
       const clampedY = Math.max(0, Math.min(rect.height, relY));
       const dist = Math.hypot(relX - clampedX, relY - clampedY);
@@ -74,13 +93,12 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
           x: relX,
           y: relY,
           active: true,
-          strength: Math.min(1, Math.pow(proximity, 0.72)),
+          strength: Math.min(1, Math.pow(proximity, 0.55)),
         };
 
-        // Subtle magnetic pull toward cursor
-        const pull = proximity * 0.65;
-        const dx = Math.max(-11, Math.min(11, ((relX - rect.width / 2) / rect.width) * 14 * pull));
-        const dy = Math.max(-8, Math.min(8, ((relY - rect.height / 2) / rect.height) * 12 * pull));
+        const pull = proximity * (compact ? 0.55 : 0.72);
+        const dx = Math.max(-13, Math.min(13, ((relX - rect.width / 2) / rect.width) * 18 * pull));
+        const dy = Math.max(-10, Math.min(10, ((relY - rect.height / 2) / rect.height) * 14 * pull));
         setOffset({ x: dx, y: dy });
       } else if (pointerRef.current.active) {
         pointerRef.current.active = false;
@@ -99,6 +117,8 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
     window.addEventListener("blur", onWindowBlur);
 
     let smoothStrength = 0;
+    let smoothX = 0;
+    let smoothY = 0;
 
     const tick = (t: number) => {
       const rect = wrap.getBoundingClientRect();
@@ -108,105 +128,133 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
 
       const p = pointerRef.current;
       const targetStrength = p.active ? p.strength : 0;
-      smoothStrength += (targetStrength - smoothStrength) * 0.18;
+      smoothStrength += (targetStrength - smoothStrength) * 0.16;
+      smoothX += (p.x - smoothX) * 0.24;
+      smoothY += (p.y - smoothY) * 0.24;
 
-      if (smoothStrength > 0.02) {
-        const tx = p.x + pad;
-        const ty = p.y + pad;
+      if (smoothStrength > 0.025) {
+        const tx = smoothX + pad;
+        const ty = smoothY + pad;
 
-        // Anchor point on pill edge closest to cursor
-        const anchorX = Math.max(pad + 18, Math.min(pad + rect.width - 18, tx));
-        const anchorY = Math.max(pad + 12, Math.min(pad + rect.height - 12, ty));
-        const span = Math.hypot(tx - anchorX, ty - anchorY);
+        const anchorX = Math.max(pad + 22, Math.min(pad + rect.width - 22, tx));
+        const anchorY = Math.max(pad + 14, Math.min(pad + rect.height - 14, ty));
+        const dx = tx - anchorX;
+        const dy = ty - anchorY;
+        const span = Math.hypot(dx, dy);
 
-        if (span > 2) {
-          // 1) Thick central sticky black liquid bridge (symbiote web)
-          const perpX = -(ty - anchorY) / Math.max(span, 1);
-          const perpY = (tx - anchorX) / Math.max(span, 1);
-          const baseWidth = 17 * smoothStrength;
-          const tipWidth = 4.2 * smoothStrength;
-          const midX = (anchorX + tx) * 0.5 + Math.sin(t * 0.005) * 3 * smoothStrength;
-          const midY = (anchorY + ty) * 0.5 + Math.cos(t * 0.005) * 3 * smoothStrength;
+        if (span > 4) {
+          const nx = -dy / span;
+          const ny = dx / span;
 
+          // Thick organic viscous liquid bridge (wide root pinching gracefully into thick symbiote blob at cursor)
+          const rootR = (compact ? 24 : 36) * (0.45 + 0.55 * smoothStrength);
+          const waistR = (compact ? 9 : 14) * (0.35 + 0.65 * smoothStrength);
+          const tipR = (compact ? 11 : 16) * (0.4 + 0.6 * smoothStrength);
+
+          const wobble1 = Math.sin(t * 0.0045) * 9 * smoothStrength;
+          const wobble2 = Math.cos(t * 0.0052) * 8 * smoothStrength;
+
+          const midX = (anchorX + tx) * 0.5 + nx * wobble1;
+          const midY = (anchorY + ty) * 0.5 + ny * wobble1;
+
+          // Draw thick organic viscous black liquid silhouette with crisp wet sheen rim
           ctx.save();
           ctx.beginPath();
-          ctx.moveTo(anchorX + perpX * baseWidth, anchorY + perpY * baseWidth);
-          ctx.quadraticCurveTo(
-            midX + perpX * (baseWidth * 0.24),
-            midY + perpY * (baseWidth * 0.24),
-            tx + perpX * tipWidth,
-            ty + perpY * tipWidth
+          ctx.moveTo(anchorX + nx * rootR, anchorY + ny * rootR);
+          ctx.bezierCurveTo(
+            anchorX + dx * 0.3 + nx * (rootR * 0.65),
+            anchorY + dy * 0.3 + ny * (rootR * 0.65),
+            midX + nx * waistR,
+            midY + ny * waistR,
+            tx + nx * (tipR * 0.72),
+            ty + ny * (tipR * 0.72)
           );
-          ctx.arc(tx, ty, Math.max(3, tipWidth * 1.35), 0, Math.PI * 2);
-          ctx.quadraticCurveTo(
-            midX - perpX * (baseWidth * 0.24),
-            midY - perpY * (baseWidth * 0.24),
-            anchorX - perpX * baseWidth,
-            anchorY - perpY * baseWidth
+          ctx.arc(tx, ty, tipR, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+          ctx.bezierCurveTo(
+            midX - nx * waistR,
+            midY - ny * waistR,
+            anchorX + dx * 0.3 - nx * (rootR * 0.65),
+            anchorY + dy * 0.3 - ny * (rootR * 0.65),
+            anchorX - nx * rootR,
+            anchorY - ny * rootR
           );
           ctx.closePath();
 
-          // Glossy obsidian-black liquid fill with soft dark shadow
-          ctx.shadowColor = "rgba(44, 156, 146, 0.28)";
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = `rgba(5, 6, 9, ${0.94 * smoothStrength})`;
+          // Contrast rim shadow so pitch-black glossy Venom liquid clearly pops off dark graphite!
+          ctx.shadowColor = "rgba(44, 175, 168, 0.42)";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = `rgba(3, 4, 6, ${0.98 * smoothStrength})`;
           ctx.fill();
-          ctx.restore();
 
-          // 2) Secondary elastic black tendrils curving around the main bridge
-          for (let i = -2; i <= 2; i++) {
-            if (i === 0) continue;
-            const spread = i * 15;
-            const sx = Math.max(pad + 14, Math.min(pad + rect.width - 14, anchorX + spread));
-            const sy = anchorY + Math.sin(t * 0.004 + i * 1.4) * 3;
-            const cx = (sx + tx) * 0.5 + Math.cos(t * 0.006 + i * 2.1) * 9 * smoothStrength;
-            const cy = (sy + ty) * 0.5 + Math.sin(t * 0.006 + i * 1.6) * 8 * smoothStrength;
+          // Wet glossy outline sheen
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = `rgba(145, 224, 224, ${0.32 * smoothStrength})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
 
-            ctx.strokeStyle = `rgba(6, 7, 10, ${0.88 * smoothStrength})`;
-            ctx.lineWidth = (5.2 - Math.abs(i) * 1.2) * smoothStrength;
+          // Secondary thick undulating viscous blobs along the liquid neck
+          const blobCount = 3;
+          for (let b = 1; b <= blobCount; b++) {
+            const frac = b / (blobCount + 1);
+            const bx = anchorX + dx * frac + nx * Math.sin(t * 0.006 + b * 2.1) * (10 * smoothStrength);
+            const by = anchorY + dy * frac + ny * Math.cos(t * 0.006 + b * 1.9) * (10 * smoothStrength);
+            const br = (compact ? 7 : 10.5) * (1 - frac * 0.25) * smoothStrength;
+            ctx.fillStyle = `rgba(4, 5, 8, ${0.96 * smoothStrength})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(180, 235, 240, ${0.24 * smoothStrength})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+
+          // Two organic side sticky strands curving into the tip blob
+          for (const side of [-1, 1]) {
+            const sx = anchorX + nx * (rootR * 0.85 * side);
+            const sy = anchorY + ny * (rootR * 0.85 * side);
+            const cx = midX + nx * ((waistR + 18) * side + wobble2 * 0.5);
+            const cy = midY + ny * ((waistR + 18) * side + wobble2 * 0.5);
+
+            ctx.strokeStyle = `rgba(3, 4, 6, ${0.94 * smoothStrength})`;
+            ctx.lineWidth = (compact ? 5.5 : 8.5) * smoothStrength;
             ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(sx, sy);
             ctx.quadraticCurveTo(cx, cy, tx, ty);
             ctx.stroke();
 
-            // Subtle wet specular highlight along the black liquid strand
-            ctx.strokeStyle = `rgba(170, 215, 220, ${0.22 * smoothStrength})`;
-            ctx.lineWidth = 1.0 * smoothStrength;
+            ctx.strokeStyle = `rgba(210, 245, 248, ${0.26 * smoothStrength})`;
+            ctx.lineWidth = 1.3 * smoothStrength;
             ctx.beginPath();
             ctx.moveTo(sx + 1, sy - 1);
             ctx.quadraticCurveTo(cx + 1, cy - 1, tx, ty);
             ctx.stroke();
           }
 
-          // 3) Glossy black symbiote droplet clinging right at the cursor tip
-          ctx.fillStyle = `rgba(5, 6, 9, ${0.96 * smoothStrength})`;
+          // Bright wet specular catchlight on the thick liquid bead at the cursor
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.46 * smoothStrength})`;
           ctx.beginPath();
-          ctx.arc(tx, ty, 6.5 * smoothStrength, 0, Math.PI * 2);
+          ctx.ellipse(tx - tipR * 0.3, ty - tipR * 0.32, tipR * 0.32, tipR * 0.18, -0.5, 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.32 * smoothStrength})`;
-          ctx.beginPath();
-          ctx.arc(tx - 1.8, ty - 1.8, 1.8 * smoothStrength, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.restore();
         }
       }
 
-      // Click glossy black ink droplets
+      // Glossy black ink droplets on click
       const nextDrops: Drop[] = [];
       for (const d of dropsRef.current) {
         d.x += d.vx;
         d.y += d.vy;
-        d.vy += 0.16;
-        d.life -= 0.032;
+        d.vy += 0.18;
+        d.life -= 0.028;
         if (d.life > 0) {
-          ctx.fillStyle = `rgba(6, 8, 11, ${d.life * 0.95})`;
+          ctx.fillStyle = `rgba(3, 4, 6, ${d.life * 0.98})`;
           ctx.beginPath();
           ctx.arc(d.x + pad, d.y + pad, d.r * d.life, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = `rgba(44, 156, 146, ${d.life * 0.45})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(110, 224, 220, ${d.life * 0.55})`;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
           nextDrops.push(d);
         }
@@ -224,41 +272,93 @@ export function VenomButton({ href, children, className = "" }: VenomButtonProps
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("blur", onWindowBlur);
     };
-  }, []);
+  }, [compact]);
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = wrapRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const ox = e.clientX - rect.left;
-    const oy = e.clientY - rect.top;
-    for (let i = 0; i < 12; i++) {
-      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.35;
-      const spd = 2.6 + Math.random() * 2.8;
-      dropsRef.current.push({
-        x: ox,
-        y: oy,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 1.1,
-        r: 5.5,
-        life: 1.0,
-      });
+    if (rect) {
+      const ox = e.clientX - rect.left;
+      const oy = e.clientY - rect.top;
+      for (let i = 0; i < 16; i++) {
+        const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.35;
+        const spd = 2.8 + Math.random() * 3.4;
+        dropsRef.current.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.4,
+          r: 6.5 + Math.random() * 3.0,
+          life: 1.0,
+        });
+      }
     }
+
+    if (phase === "preparing") return;
+    setPhase("preparing");
+    setPct(10);
+
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    let current = 10;
+    timerRef.current = window.setInterval(() => {
+      current += 18;
+      if (current >= 100) {
+        if (timerRef.current) window.clearInterval(timerRef.current);
+        setPct(100);
+        setPhase("done");
+
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = "";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.setTimeout(() => {
+          setPhase("idle");
+          setPct(0);
+        }, 3000);
+      } else {
+        setPct(current);
+      }
+    }, 85);
   };
 
   return (
     <div ref={wrapRef} className={`venom-wrap ${className}`}>
       <canvas ref={canvasRef} className="venom-canvas" aria-hidden="true" />
-      <a
-        href={href}
+      <button
+        type="button"
         onClick={handleClick}
-        className="venom-btn"
+        className={`venom-btn is-${phase} ${compact ? "is-compact" : ""}`}
         style={{
           transform: `translate3d(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px, 0)`,
         }}
+        aria-live="polite"
       >
         <span className="btn-beam-ring" aria-hidden="true" />
-        <span className="venom-btn-inner">{children}</span>
-      </a>
+        <span
+          className="venom-progress-fill"
+          style={{ transform: `scaleX(${phase === "idle" ? 0 : pct / 100})` }}
+          aria-hidden="true"
+        />
+        <span className="venom-btn-inner">
+          {phase === "idle" && children}
+          {phase === "preparing" && (
+            <>
+              <Loader2 size={compact ? 15 : 17} className="spin-icon" />
+              <span>
+                מכין הורדה... <bdi className="tabular">{pct}%</bdi>
+              </span>
+            </>
+          )}
+          {phase === "done" && (
+            <>
+              <Check size={compact ? 15 : 17} strokeWidth={2.2} />
+              <span>ההורדה החלה!</span>
+            </>
+          )}
+        </span>
+      </button>
     </div>
   );
 }

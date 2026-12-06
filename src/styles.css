@@ -222,6 +222,33 @@ kbd {
   gap: 10px;
 }
 
+.nav-desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-github-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(24, 27, 34, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d1d5db;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-github-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  background: #242934;
+  border-color: var(--matte-turquoise-soft);
+  color: #ffffff;
+}
+
 .nav-cta-btn {
   position: relative;
   display: inline-flex;
@@ -363,6 +390,29 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.yos-slice-row {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  filter: drop-shadow(0 6px 20px rgba(44, 156, 146, 0.25));
+}
+
+.yos-slice-slot {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.yos-slice-img {
+  height: clamp(68px, 11vw, 108px);
+  width: auto;
+  display: block;
+  flex-shrink: 0;
 }
 
 .yos-logo-lockup {
@@ -566,8 +616,8 @@ kbd {
 
 .venom-canvas {
   position: absolute;
-  left: -155px;
-  top: -155px;
+  left: -230px;
+  top: -230px;
   pointer-events: none;
   z-index: 0;
 }
@@ -580,17 +630,46 @@ kbd {
   justify-content: center;
   padding: 14px 24px;
   border-radius: 999px;
-  background: #1c2026;
+  background: #14171d;
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f3f4f6;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  transition: transform 0.18s var(--ease-out), background-color 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  transition: transform 0.18s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.venom-btn.is-compact {
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
 .venom-btn:hover {
-  background: #232831;
+  background: #1b1f27;
+  border-color: rgba(44, 156, 146, 0.45);
+}
+
+.venom-progress-fill {
+  position: absolute;
+  inset: 1px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(37, 88, 148, 0.7),
+    rgba(44, 156, 146, 0.72)
+  );
+  transform-origin: right center;
+  transition: transform 0.12s linear;
+  pointer-events: none;
+}
+
+.venom-btn.is-done {
+  border-color: var(--matte-turquoise);
 }
 
 .venom-btn-inner {
@@ -1536,7 +1615,7 @@ kbd {
 
 @media (max-width: 900px) {
   .nav-links,
-  .nav-cta-btn {
+  .nav-desktop-actions {
     display: none;
   }
 

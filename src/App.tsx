@@ -3,6 +3,7 @@ import { MotionConfig, motion, useInView } from "motion/react";
 import {
   Check,
   Download,
+  Github,
   HardDrive,
   Keyboard,
   Menu,
@@ -25,6 +26,7 @@ const ONLINE_URL =
 const OFFLINE_URL =
   "https://github.com/yosef-chadad/LiveScreenTranslator/releases/download/v1.1.0/YosTranslate-Offline-Setup.exe";
 const GITHUB_URL = "https://github.com/yosef-chadad/LiveScreenTranslator";
+const GITHUB_PROFILE_URL = "https://github.com/yosef-chadad";
 
 function CountStat({
   target,
@@ -163,13 +165,24 @@ export function App() {
             </div>
 
             <div className="nav-actions">
-              <a href="#download" className="nav-cta-btn">
-                <span className="btn-beam-ring" aria-hidden="true" />
-                <span className="nav-cta-inner">
+              <div className="nav-desktop-actions">
+                <VenomButton href={ONLINE_URL} compact>
                   <Download size={15} />
                   <span>הורדה ל-Windows</span>
-                </span>
-              </a>
+                </VenomButton>
+
+                <a
+                  href={GITHUB_PROFILE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="nav-github-btn"
+                  aria-label="חשבון GitHub של יוסי"
+                  title="חשבון GitHub של יוסי"
+                >
+                  <Github size={16} />
+                  <span>GitHub</span>
+                </a>
+              </div>
 
               <button
                 type="button"
@@ -407,8 +420,8 @@ export function App() {
             <div className="guide-grid corner-accent">
               <div className="guide-media">
                 <img
-                  src="/guide.gif"
-                  alt="אנימציית תלת-ממד המציגה לחיצה על Right Ctrl וחץ שמאלה והדלקת המסגרת על המסך"
+                  src="/guide.gif?v=2"
+                  alt="אנימציית מקלדת מכנית המציגה לחיצה על Right Ctrl וחץ שמאלה בלבד"
                   loading="lazy"
                 />
               </div>
