@@ -536,7 +536,7 @@ export function App() {
                 </span>
               </div>
               <RadialShareMenu
-                siteUrl="https://live-screen-translator-alpha.vercel.app"
+                siteUrl="https://yostranslate.vercel.app"
                 offlineUrl={OFFLINE_URL}
                 githubUrl={GITHUB_URL}
               />
