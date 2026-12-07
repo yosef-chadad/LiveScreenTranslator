@@ -1,12 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Globe, HardDriveDownload, Loader2 } from "lucide-react";
+import { Check, Globe, HardDriveDownload, Loader2, ShieldCheck } from "lucide-react";
 
 interface GooeyOfflineButtonProps {
   href: string;
   sizeLabel: string;
   fullWidth?: boolean;
-  variant?: "offline" | "google";
+  variant?: "offline" | "google" | "google_offline";
 }
+
+const VARIANT_COPY = {
+  offline: {
+    Icon: HardDriveDownload,
+    idle: "הורד חבילה מלאה ללא אינטרנט",
+    preparing: "מכין חבילת אופליין מלאה...",
+    done: "ההורדה החלה (ארוז ל-USB)",
+    beamBlue: true,
+    className: "",
+  },
+  google: {
+    Icon: Globe,
+    idle: "מהדורת Google אונליין · חי ברשת",
+    preparing: "מכין מהדורת Google אונליין...",
+    done: "ההורדה החלה (אונליין + גיבוי מקומי)",
+    beamBlue: false,
+    className: "is-google",
+  },
+  google_offline: {
+    Icon: ShieldCheck,
+    idle: "Google אונליין · התקנה מלאה אופליין",
+    preparing: "מכין חבילת Google אופליין...",
+    done: "ההורדה החלה (מותקן אופליין + רץ אונליין)",
+    beamBlue: false,
+    className: "is-google",
+  },
+};
 
 /**
  * Native <a> download link styled with morphing gooey fill progress so iOS Safari,
@@ -21,7 +48,8 @@ export function GooeyOfflineButton({
   const [phase, setPhase] = useState<"idle" | "preparing" | "done">("idle");
   const [pct, setPct] = useState(0);
   const timerRef = useRef<number | null>(null);
-  const isGoogle = variant === "google";
+  const cfg = VARIANT_COPY[variant];
+  const Icon = cfg.Icon;
 
   useEffect(() => {
     return () => {
@@ -59,11 +87,11 @@ export function GooeyOfflineButton({
       target="_blank"
       rel="noopener noreferrer"
       onClick={triggerDownload}
-      className={`gooey-btn is-${phase} ${isGoogle ? "is-google" : ""} ${fullWidth ? "is-full" : ""}`}
+      className={`gooey-btn is-${phase} ${cfg.className} ${fullWidth ? "is-full" : ""}`}
       aria-live="polite"
     >
       <span
-        className={`btn-beam-ring ${isGoogle ? "" : "btn-beam-ring--blue"}`}
+        className={`btn-beam-ring ${cfg.beamBlue ? "btn-beam-ring--blue" : ""}`}
         aria-hidden="true"
       />
       <span
@@ -74,16 +102,9 @@ export function GooeyOfflineButton({
       <span className="gooey-content">
         {phase === "idle" && (
           <>
-            {isGoogle ? (
-              <Globe size={18} strokeWidth={1.75} />
-            ) : (
-              <HardDriveDownload size={18} strokeWidth={1.75} />
-            )}
+            <Icon size={18} strokeWidth={1.75} />
             <span>
-              {isGoogle
-                ? "מהדורת Google אונליין · חי ברשת"
-                : "הורד חבילה מלאה ללא אינטרנט"}{" "}
-              <bdi className="btn-size-nowrap">({sizeLabel})</bdi>
+              {cfg.idle} <bdi className="btn-size-nowrap">({sizeLabel})</bdi>
             </span>
           </>
         )}
@@ -91,19 +112,14 @@ export function GooeyOfflineButton({
           <>
             <Loader2 size={18} className="spin-icon" />
             <span>
-              {isGoogle ? "מכין מהדורת Google אונליין..." : "מכין חבילת אופליין מלאה..."}{" "}
-              <bdi className="tabular">{pct}%</bdi>
+              {cfg.preparing} <bdi className="tabular">{pct}%</bdi>
             </span>
           </>
         )}
         {phase === "done" && (
           <>
             <Check size={18} strokeWidth={2.2} />
-            <span>
-              {isGoogle
-                ? "ההורדה החלה (אונליין + גיבוי מקומי)"
-                : "ההורדה החלה (ארוז ל-USB)"}
-            </span>
+            <span>{cfg.done}</span>
           </>
         )}
       </span>

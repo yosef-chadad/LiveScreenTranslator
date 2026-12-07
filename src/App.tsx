@@ -17,6 +17,7 @@ import { YosTranslateLogo } from "./components/YosTranslateLogo";
 import { SnapSweepHeadline } from "./components/SnapSweepHeadline";
 import { VenomButton } from "./components/VenomButton";
 import { GooeyOfflineButton } from "./components/GooeyOfflineButton";
+import { RadialDownloadLauncher, type DownloadOption } from "./components/RadialDownloadLauncher";
 import { RadialShareMenu } from "./components/RadialShareMenu";
 import { InteractiveWaysDemo } from "./components/InteractiveWaysDemo";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
@@ -25,6 +26,8 @@ const ONLINE_URL =
   "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Setup.exe";
 const GOOGLE_URL =
   "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Google-Setup.exe";
+const GOOGLE_OFFLINE_URL =
+  "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Google-Offline-Setup.exe";
 const OFFLINE_URL =
   "https://github.com/yosef-chadad/YosTranslate/releases/download/v1.1.0/YosTranslate-Offline-Setup.exe";
 const GITHUB_URL = "https://github.com/yosef-chadad/YosTranslate";
@@ -98,6 +101,7 @@ export function App() {
   const [releaseSizes, setReleaseSizes] = useState({
     online: "78 MB",
     google: "78.2 MB",
+    google_offline: "641.8 MB",
     offline: "642 MB",
   });
 
@@ -126,21 +130,18 @@ export function App() {
       .then((data) => {
         if (!data?.assets) return;
         const on = data.assets.find(
-          (a: { name: string }) =>
-            a.name === "YosTranslate-Setup.exe" ||
-            (a.name.includes("YosTranslate-Setup.exe") && !a.name.includes("Google"))
+          (a: { name: string }) => a.name === "YosTranslate-Setup.exe"
         );
         const googleAsset = data.assets.find(
-          (a: { name: string }) =>
-            a.name === "YosTranslate-Google-Setup.exe" ||
-            a.name.includes("YosTranslate-Google-Setup.exe")
+          (a: { name: string }) => a.name === "YosTranslate-Google-Setup.exe"
+        );
+        const googleOfflineAsset = data.assets.find(
+          (a: { name: string }) => a.name === "YosTranslate-Google-Offline-Setup.exe"
         );
         const off = data.assets.find(
-          (a: { name: string }) =>
-            a.name === "YosTranslate-Offline-Setup.exe" ||
-            a.name.includes("YosTranslate-Offline-Setup.exe")
+          (a: { name: string }) => a.name === "YosTranslate-Offline-Setup.exe"
         );
-        if (on?.size || googleAsset?.size || off?.size) {
+        if (on?.size || googleAsset?.size || googleOfflineAsset?.size || off?.size) {
           setReleaseSizes({
             online: on?.size
               ? `${Math.round(on.size / 1048576)} MB`
@@ -148,6 +149,9 @@ export function App() {
             google: googleAsset?.size
               ? `${(googleAsset.size / 1048576).toFixed(1)} MB`
               : "78.2 MB",
+            google_offline: googleOfflineAsset?.size
+              ? `${(googleOfflineAsset.size / 1048576).toFixed(1)} MB`
+              : "641.8 MB",
             offline: off?.size
               ? `${Math.round(off.size / 1048576)} MB`
               : "642 MB",
@@ -157,18 +161,53 @@ export function App() {
       .catch(() => {});
   }, []);
 
+  const launcherOptions: DownloadOption[] = [
+    {
+      id: "online",
+      title: "אשף התקנה מקומי",
+      tag: "מודל מקומי",
+      size: releaseSizes.online,
+      hint: "מתקין קל שמוריד את המודל המקומי פעם אחת ועובד אח״כ אופליין",
+      href: ONLINE_URL,
+    },
+    {
+      id: "google",
+      title: "מהדורת Google אונליין",
+      tag: "אונליין בשימוש",
+      size: releaseSizes.google,
+      hint: "תרגום חי אונליין דרך Google Translate + Cache וגיבוי אוטומטי ל-NLLB-200",
+      href: GOOGLE_URL,
+    },
+    {
+      id: "google_offline",
+      title: "Google · התקנה אופליין",
+      tag: "לרשת מסוננת",
+      size: releaseSizes.google_offline,
+      hint: "מתקין אופליין לגמרי בלי להוריד כלום בהתקנה — ומתרגם חי אונליין עם גיבוי",
+      href: GOOGLE_OFFLINE_URL,
+    },
+    {
+      id: "offline",
+      title: "חבילה מלאה ללא אינטרנט",
+      tag: "לדיסק און קי",
+      size: releaseSizes.offline,
+      hint: "התקנה ועבודה ללא אינטרנט בכלל — כל הקבצים והמודל בפנים",
+      href: OFFLINE_URL,
+    },
+  ];
+
   const faqs = [
     {
       q: "איך מתחילים ומפסיקים את התרגום?",
       a: "לוחצים יחד על מקש Ctrl הימני ועל חץ שמאלה (←). מסגרת דקה נדלקת מסביב למסך והטקסט באנגלית מתורגם בעדינות מעליו. לחיצה נוספת על אותם שני מקשים מכבה הכול מיד.",
     },
     {
-      q: "מה ההבדל בין שלוש גרסאות ההתקנה?",
-      a: `אשף ההתקנה הרגיל (${releaseSizes.online}) מתקין את התוכנה ומוריד את מודל השפה המקומי פעם אחת בהתקנה, ולאחר מכן עובד לגמרי בלי אינטרנט. מהדורת Google אונליין (${releaseSizes.google}) פועלת אונליין גם בזמן השימוש השוטף דרך Google Translate לתרגום חי מהיר במיוחד (ללא מפתח API וללא חשבון), עם Cache מקומי וגיבוי אוטומטי מלא למודל המקומי NLLB-200 כשאין חיבור. חבילת האופליין המלאה (${releaseSizes.offline}) מתאימה להתקנה ב-USB בלי אינטרנט בשום שלב.`,
+      q: "מה ההבדל בין ארבע גרסאות ההתקנה?",
+      a: `אשף ההתקנה הרגיל (${releaseSizes.online}) מתקין את התוכנה ומוריד את מודל השפה המקומי פעם אחת בהתקנה, ולאחר מכן עובד לגמרי בלי אינטרנט. מהדורת Google אונליין (${releaseSizes.google}) פועלת אונליין גם בשימוש דרך Google Translate (ללא מפתח API וללא חשבון) עם גיבוי למודל המקומי NLLB-200 כשאין קליטה. מהדורת Google להתקנה אופליין (${releaseSizes.google_offline}) מיועדת לרשתות עם סינון שחוסמות הורדת מודלים בהתקנה (הכל כבר בפנים), ומספקת תרגום אונליין מהיר עם גיבוי מקומי. חבילת האופליין המלאה (${releaseSizes.offline}) עובדת בלי אינטרנט בשום שלב. בכל 4 המהדורות יש עדכון אוטומטי שקט מ-GitHub כשיש אינטרנט.`,
     },
     {
       q: "האם המידע על המסך שלי נשלח לשרת כלשהו?",
-      a: "בגרסה הרגילה ובחבילת האופליין הכול רץ מקומית במחשב דרך ה-OCR של Windows ומודל NLLB-200 בלי לשלוח שום טקסט לרשת. במהדורת Google אונליין התרגום מתבצע אונליין ישירות מול Google Translate (ללא מפתח API וללא חשבון), ועובר אוטומטית למודל המקומי NLLB-200 כשאין חיבור אינטרנט.",
+      a: "בגרסה המקומית ובחבילת האופליין הכול רץ מקומית במחשב דרך ה-OCR של Windows ומודל NLLB-200 בלי לשלוח שום טקסט לרשת. בשתי מהדורות Google אונליין התרגום מתבצע אונליין ישירות מול Google Translate (ללא מפתח API וללא חשבון), ועובר אוטומטית למודל המקומי NLLB-200 כשאין חיבור אינטרנט.",
     },
     {
       q: "אפשר להמשיך ללחוץ על כפתורים ולגלול בזמן שהתרגום פועל?",
@@ -270,26 +309,8 @@ export function App() {
                 ענן ובלי חיבור אינטרנט.
               </p>
 
-              {/* Central CTA row with custom Venom & Gooey buttons + running light beams */}
-              <div className="hero-ctas">
-                <VenomButton href={ONLINE_URL}>
-                  <Download size={18} strokeWidth={1.9} />
-                  <span>
-                    הורד אשף התקנה מקומי (<bdi>{releaseSizes.online}</bdi>)
-                  </span>
-                </VenomButton>
-
-                <GooeyOfflineButton
-                  href={GOOGLE_URL}
-                  sizeLabel={releaseSizes.google}
-                  variant="google"
-                />
-
-                <GooeyOfflineButton
-                  href={OFFLINE_URL}
-                  sizeLabel={releaseSizes.offline}
-                />
-              </div>
+              {/* Single central launcher pill expanding smoothly upward with 4 download options in an arc */}
+              <RadialDownloadLauncher options={launcherOptions} />
 
               <div className="hero-meta">
                 <span>מופעל מתיקיית Windows או ממיקום לבחירה</span>
@@ -475,11 +496,11 @@ export function App() {
           <section id="download" className="section-wrap">
             <div className="section-header">
               <span className="section-kicker">הורדה והתקנה</span>
-              <h2>שלוש חבילות, בחירה לפי צורת העבודה</h2>
+              <h2>ארבע מהדורות, התאמה מלאה לרשת ולמחשב</h2>
               <p>
-                בחרו בין מתקין רשת לגרסה המקומית (שפועלת אופליין לאחר ההתקנה),
-                מהדורת Google אונליין לתרגום חי בזמן אמת גם בשימוש השוטף, או
-                חבילה מלאה לדיסק און קי.
+                בחרו את חבילת ההתקנה המתאימה: מהדורה מקומית (אשף רשת או USB
+                מלא), או מהדורת Google אונליין לתרגום חי במהירות שיא (מתקין רשת
+                קל או מתקין אופליין מלא לרשתות מסוננות).
               </p>
             </div>
 
@@ -550,7 +571,43 @@ export function App() {
                 </div>
               </article>
 
-              {/* Edition 3: Offline Full Bundle */}
+              {/* Edition 3: Google Online (Offline Bundled Installer) */}
+              <article className="dl-card corner-accent is-google-edge">
+                <div className="dl-card-top">
+                  <span className="dl-badge is-google">
+                    <ShieldCheck size={13} /> התקנה אופליין · שימוש אונליין
+                  </span>
+                  <span className="dl-size">{releaseSizes.google_offline}</span>
+                </div>
+                <h3>Google אונליין — התקנה מלאה (לרשת מסוננת)</h3>
+                <p>
+                  מתקינה את מהדורת גוגל אופליין לגמרי (כולל מודל הגיבוי
+                  NLLB-200 בפנים בלי להוריד כלום מ-HuggingFace). מתאימה למשתמשים
+                  עם רשת או סינון שחוסמים הורדת מודלים בהתקנה, ולאחר מכן מתרגמת
+                  אונליין במהירות שיא עם גיבוי מקומי.
+                </p>
+                <ul className="dl-list">
+                  <li>
+                    <Check size={16} /> התקנה אופליין מלאה — כל הקבצים ומודל NLLB-200 כבר בפנים
+                  </li>
+                  <li>
+                    <Check size={16} /> לאחר ההתקנה — תרגום חי אונליין דרך Google ללא מפתח API
+                  </li>
+                  <li>
+                    <Check size={16} /> גיבוי מקומי אוטומטי כשאין רשת + עדכונים שקטים מ-GitHub
+                  </li>
+                </ul>
+                <div className="dl-card-action">
+                  <GooeyOfflineButton
+                    href={GOOGLE_OFFLINE_URL}
+                    sizeLabel={releaseSizes.google_offline}
+                    variant="google_offline"
+                    fullWidth
+                  />
+                </div>
+              </article>
+
+              {/* Edition 4: Offline Full Bundle */}
               <article className="dl-card corner-accent is-blue-edge">
                 <div className="dl-card-top">
                   <span className="dl-badge is-blue">

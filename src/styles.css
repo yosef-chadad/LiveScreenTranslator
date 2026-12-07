@@ -595,6 +595,131 @@ kbd {
   margin-top: 4px;
 }
 
+/* Central Hero Launcher expanding upward with 4 large arched download pills */
+.hero-launcher {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hero-arc-stage {
+  width: min(980px, 100%);
+  overflow: visible;
+}
+
+.hero-arc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 22px 6px 26px;
+  align-items: end;
+}
+
+.arc-download-pill {
+  display: grid;
+  gap: 7px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(28, 33, 42, 0.94), rgba(16, 19, 25, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  text-decoration: none;
+  text-align: start;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.arc-download-pill:hover {
+  border-color: rgba(44, 156, 146, 0.6);
+  background: linear-gradient(155deg, rgba(33, 41, 52, 0.98), rgba(19, 24, 31, 0.98));
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.62), 0 0 18px rgba(44, 156, 146, 0.18);
+}
+
+.arc-download-pill.is-google-accent {
+  border-color: rgba(94, 210, 198, 0.35);
+}
+
+.arc-download-pill.is-blue-accent {
+  border-color: rgba(74, 128, 194, 0.38);
+}
+
+.arc-pill-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.arc-pill-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(44, 156, 146, 0.14);
+  border: 1px solid rgba(44, 156, 146, 0.34);
+  color: #8cebe2;
+}
+
+.arc-download-pill.is-blue-accent .arc-pill-icon {
+  background: rgba(59, 116, 184, 0.16);
+  border-color: rgba(74, 128, 194, 0.38);
+  color: #b7d3f5;
+}
+
+.arc-pill-tag {
+  font-weight: 500;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-pill-size {
+  margin-inline-start: auto;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: #9ae6df;
+  white-space: nowrap;
+}
+
+.arc-pill-title {
+  font-size: 13.8px;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.hero-launcher-trigger {
+  min-width: min(310px, calc(100vw - 40px));
+  height: 53px;
+}
+
+.hero-launcher-trigger.is-open {
+  border-color: rgba(44, 156, 146, 0.58);
+  background: #1b2029;
+  box-shadow: 0 0 24px rgba(44, 156, 146, 0.2);
+}
+
+.launcher-chevron {
+  opacity: 0.72;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.hero-launcher-trigger:hover .launcher-chevron {
+  transform: translateY(-2px);
+}
+
+.hero-launcher-status {
+  min-height: 20px;
+  text-align: center;
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1445,7 +1570,7 @@ kbd {
 /* Download Hub */
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -1760,13 +1885,21 @@ kbd {
   color: var(--text);
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 900px) {
+  .hero-arc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 2px 18px;
+  }
+
+  .arc-download-pill {
+    transform: none !important;
+    padding: 11px 12px;
+  }
+
   .download-grid {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 900px) {
   .nav-links,
   .nav-desktop-actions {
     display: none;
