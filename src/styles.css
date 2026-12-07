@@ -705,6 +705,8 @@ kbd {
 
 .gooey-btn.is-full {
   width: 100%;
+  font-size: 14px;
+  padding: 13px 16px;
 }
 
 .gooey-fill {
@@ -1439,20 +1441,26 @@ kbd {
 /* Download Hub */
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
 .dl-card {
-  padding: 26px;
+  padding: 24px;
   border-radius: var(--radius-lg);
   display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
   gap: 14px;
-  align-content: start;
+  align-content: stretch;
+  height: 100%;
 }
 
 .dl-card.is-primary-edge {
   border-inline-start: 2px solid var(--matte-turquoise-soft);
+}
+
+.dl-card.is-google-edge {
+  border-inline-start: 2px solid rgba(94, 210, 198, 0.55);
 }
 
 .dl-card.is-blue-edge {
@@ -1476,6 +1484,11 @@ kbd {
   background: #20252d;
   border: 1px solid var(--matte-turquoise-soft);
   color: #e2e8f0;
+}
+
+.dl-badge.is-google {
+  border-color: rgba(94, 210, 198, 0.55);
+  color: #ecfeff;
 }
 
 .dl-badge.is-blue {
@@ -1521,7 +1534,8 @@ kbd {
 }
 
 .dl-card-action {
-  margin-top: 8px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 /* Share Bar & Radial Menu */
@@ -1740,6 +1754,12 @@ kbd {
 
 .footer-inner a:hover {
   color: var(--text);
+}
+
+@media (max-width: 1020px) {
+  .download-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 900px) {

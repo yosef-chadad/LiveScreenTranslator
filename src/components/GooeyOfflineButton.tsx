@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, HardDriveDownload, Loader2 } from "lucide-react";
+import { Check, Globe, HardDriveDownload, Loader2 } from "lucide-react";
 
 interface GooeyOfflineButtonProps {
   href: string;
   sizeLabel: string;
   fullWidth?: boolean;
+  variant?: "offline" | "google";
 }
 
 /**
@@ -15,10 +16,12 @@ export function GooeyOfflineButton({
   href,
   sizeLabel,
   fullWidth = false,
+  variant = "offline",
 }: GooeyOfflineButtonProps) {
   const [phase, setPhase] = useState<"idle" | "preparing" | "done">("idle");
   const [pct, setPct] = useState(0);
   const timerRef = useRef<number | null>(null);
+  const isGoogle = variant === "google";
 
   useEffect(() => {
     return () => {
@@ -56,10 +59,13 @@ export function GooeyOfflineButton({
       target="_blank"
       rel="noopener noreferrer"
       onClick={triggerDownload}
-      className={`gooey-btn is-${phase} ${fullWidth ? "is-full" : ""}`}
+      className={`gooey-btn is-${phase} ${isGoogle ? "is-google" : ""} ${fullWidth ? "is-full" : ""}`}
       aria-live="polite"
     >
-      <span className="btn-beam-ring btn-beam-ring--blue" aria-hidden="true" />
+      <span
+        className={`btn-beam-ring ${isGoogle ? "" : "btn-beam-ring--blue"}`}
+        aria-hidden="true"
+      />
       <span
         className="gooey-fill"
         style={{ transform: `scaleX(${phase === "idle" ? 0 : pct / 100})` }}
@@ -68,9 +74,16 @@ export function GooeyOfflineButton({
       <span className="gooey-content">
         {phase === "idle" && (
           <>
-            <HardDriveDownload size={18} strokeWidth={1.75} />
+            {isGoogle ? (
+              <Globe size={18} strokeWidth={1.75} />
+            ) : (
+              <HardDriveDownload size={18} strokeWidth={1.75} />
+            )}
             <span>
-              הורד חבילה מלאה ללא אינטרנט (<bdi>{sizeLabel}</bdi>)
+              {isGoogle
+                ? "מהדורת Google אונליין · חי ברשת"
+                : "הורד חבילה מלאה ללא אינטרנט"}{" "}
+              (<bdi>{sizeLabel}</bdi>)
             </span>
           </>
         )}
@@ -78,14 +91,19 @@ export function GooeyOfflineButton({
           <>
             <Loader2 size={18} className="spin-icon" />
             <span>
-              מכין חבילת אופליין מלאה... <bdi className="tabular">{pct}%</bdi>
+              {isGoogle ? "מכין מהדורת Google אונליין..." : "מכין חבילת אופליין מלאה..."}{" "}
+              <bdi className="tabular">{pct}%</bdi>
             </span>
           </>
         )}
         {phase === "done" && (
           <>
             <Check size={18} strokeWidth={2.2} />
-            <span>ההורדה החלה (ארוז ל-USB)</span>
+            <span>
+              {isGoogle
+                ? "ההורדה החלה (אונליין + גיבוי מקומי)"
+                : "ההורדה החלה (ארוז ל-USB)"}
+            </span>
           </>
         )}
       </span>
