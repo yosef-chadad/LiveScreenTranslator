@@ -467,12 +467,14 @@ namespace LiveScreenTranslatorSetup
 
             _lblEditionBadge = new Label
             {
-                Text = _isOfflinePackage
-                    ? "מהדורת אופליין מלאה — כל הקבצים ומודל הבינה המלאכותית כלולים בפנים (ללא צורך באינטרנט)"
-                    : (_isGoogleOnlinePackage
-                        ? "מהדורת Google Translate מהירה — תרגום מיידי ברשת (ללא מפתח API) + גיבוי מקומי במחשב"
-                        : "מהדורה מקוונת חכמה — האשף יתקין את התוכנה ויוריד את המודל המקומי (~630 MB) באופן חד-פעמי"),
-                Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
+                Text = (_isOfflinePackage && _isGoogleOnlinePackage)
+                    ? "מהדורת Google אונליין (חבילה מלאה) — מנוע גוגל המהיר + מודל הגיבוי כלולים בהתקנה (ללא הורדה משרתי מודלים)"
+                    : (_isOfflinePackage
+                        ? "מהדורת אופליין מלאה — כל הקבצים ומודל הבינה המלאכותית כלולים בפנים (ללא צורך באינטרנט)"
+                        : (_isGoogleOnlinePackage
+                            ? "מהדורת Google Translate מהירה — תרגום מיידי ברשת (ללא מפתח API) + גיבוי מקומי במחשב"
+                            : "מהדורה מקוונת חכמה — האשף יתקין את התוכנה ויוריד את המודל המקומי (~630 MB) באופן חד-פעמי")),
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
                 ForeColor = (_isOfflinePackage || _isGoogleOnlinePackage) ? AccentTurquoise : AccentBlue,
                 BackColor = Color.FromArgb(22, 25, 31),
                 Location = P(32, 144),
