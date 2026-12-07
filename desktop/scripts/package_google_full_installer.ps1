@@ -112,8 +112,8 @@ $env:LST_APP_DIR = $appStage
 if ($LASTEXITCODE -ne 0) { throw "Embedded Python self-test failed" }
 Remove-Item Env:LST_APP_DIR
 
-# 7. Package YosTranslate-Google-Full-Setup.exe (Full bundle with embedded NLLB fallback)
-$googleFullExe = Join-Path $releaseDir 'YosTranslate-Google-Full-Setup.exe'
+# 7. Package YosTranslate-Google-Offline-Setup.exe (Full bundle with embedded NLLB fallback)
+$googleFullExe = Join-Path $releaseDir 'YosTranslate-Google-Offline-Setup.exe'
 $zipPath = "$googleFullExe.tmp.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 if (Test-Path $googleFullExe) { Remove-Item $googleFullExe -Force }
@@ -138,5 +138,5 @@ try {
 }
 Remove-Item $zipPath -Force
 
-Write-Host ("Built YosTranslate-Google-Full-Setup.exe: {0:N1} MB" -f ((Get-Item $googleFullExe).Length / 1MB))
+Write-Host ("Built YosTranslate-Google-Offline-Setup.exe: {0:N1} MB" -f ((Get-Item $googleFullExe).Length / 1MB))
 Write-Host ("SHA256: " + (Get-FileHash $googleFullExe -Algorithm SHA256).Hash.ToLower())
