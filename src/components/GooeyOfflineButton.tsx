@@ -83,7 +83,7 @@ export function GooeyOfflineButton({
               {isGoogle
                 ? "מהדורת Google אונליין · חי ברשת"
                 : "הורד חבילה מלאה ללא אינטרנט"}{" "}
-              (<bdi>{sizeLabel}</bdi>)
+              <bdi className="btn-size-nowrap">({sizeLabel})</bdi>
             </span>
           </>
         )}

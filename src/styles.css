@@ -705,8 +705,12 @@ kbd {
 
 .gooey-btn.is-full {
   width: 100%;
-  font-size: 14px;
-  padding: 13px 16px;
+  font-size: 13.2px;
+  padding: 13px 12px;
+}
+
+.btn-size-nowrap {
+  white-space: nowrap;
 }
 
 .gooey-fill {
