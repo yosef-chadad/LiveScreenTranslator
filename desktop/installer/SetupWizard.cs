@@ -220,6 +220,7 @@ namespace LiveScreenTranslatorSetup
         private long _payloadOffset = -1;
         private long _payloadLength = -1;
         private bool _isOfflinePackage;
+        private bool _isGoogleOnlinePackage;
         private bool _isInstalling;
 
         private readonly Panel[] _pages = new Panel[4];
@@ -327,7 +328,10 @@ namespace LiveScreenTranslatorSetup
                                     if (norm.StartsWith("models/", StringComparison.OrdinalIgnoreCase) && entry.Length > 50000000)
                                     {
                                         _isOfflinePackage = true;
-                                        break;
+                                    }
+                                    if (norm.Equals("app/google_translator.py", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        _isGoogleOnlinePackage = true;
                                     }
                                 }
                             }
@@ -450,7 +454,9 @@ namespace LiveScreenTranslatorSetup
 
             var sub = new Label
             {
-                Text = "תרגום מסך חי מאנגלית לעברית בזמן אמת — מקומי לחלוטין על המחשב שלך,\nללא שליחת מידע לשרתים חיצוניים וללא צורך בחשבון או מפתח API.",
+                Text = _isGoogleOnlinePackage
+                    ? "תרגום מסך חי מאנגלית לעברית במהירות שיא (חלקיק שנייה) דרך מנוע Google Translate\nללא צורך בחשבון או מפתח API — כולל גיבוי אוטומטי מלא למודל מקומי במחשב."
+                    : "תרגום מסך חי מאנגלית לעברית בזמן אמת — מקומי לחלוטין על המחשב שלך,\nללא שליחת מידע לשרתים חיצוניים וללא צורך בחשבון או מפתח API.",
                 Font = new Font("Segoe UI", 10f),
                 ForeColor = TextSecondary,
                 Location = P(32, 76),
@@ -463,9 +469,11 @@ namespace LiveScreenTranslatorSetup
             {
                 Text = _isOfflinePackage
                     ? "מהדורת אופליין מלאה — כל הקבצים ומודל הבינה המלאכותית כלולים בפנים (ללא צורך באינטרנט)"
-                    : "מהדורה מקוונת חכמה — האשף יתקין את התוכנה ויוריד את המודל המקומי (~630 MB) באופן חד-פעמי",
+                    : (_isGoogleOnlinePackage
+                        ? "מהדורת Google Translate מהירה — תרגום מיידי ברשת (ללא מפתח API) + גיבוי מקומי במחשב"
+                        : "מהדורה מקוונת חכמה — האשף יתקין את התוכנה ויוריד את המודל המקומי (~630 MB) באופן חד-פעמי"),
                 Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
-                ForeColor = _isOfflinePackage ? AccentTurquoise : AccentBlue,
+                ForeColor = (_isOfflinePackage || _isGoogleOnlinePackage) ? AccentTurquoise : AccentBlue,
                 BackColor = Color.FromArgb(22, 25, 31),
                 Location = P(32, 144),
                 Size = Z(696, 44),
