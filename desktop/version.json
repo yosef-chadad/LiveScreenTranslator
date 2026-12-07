@@ -1,0 +1,33 @@
+{
+    "standard": {
+        "version": "1.2.0",
+        "base_url": "https://raw.githubusercontent.com/yosef-chadad/YosTranslate/main/desktop/app",
+        "files": [
+            "auto_updater.py",
+            "config.py",
+            "hotkey_listener.py",
+            "local_translator.py",
+            "main.py",
+            "ocr_engine.py",
+            "overlay_ui.py",
+            "screen_worker.py",
+            "translator_client.py"
+        ]
+    },
+    "google": {
+        "version": "1.2.0",
+        "base_url": "https://raw.githubusercontent.com/yosef-chadad/YosTranslate/main/desktop/google_app",
+        "files": [
+            "auto_updater.py",
+            "config.py",
+            "google_translator.py",
+            "hotkey_listener.py",
+            "local_translator.py",
+            "main.py",
+            "ocr_engine.py",
+            "overlay_ui.py",
+            "screen_worker.py",
+            "translator_client.py"
+        ]
+    }
+}

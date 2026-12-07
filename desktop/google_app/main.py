@@ -4,17 +4,20 @@ import ctypes
 import os
 from pathlib import Path
 import signal
+import subprocess
 import sys
+import threading
 import time
 
 _APP_DIR = str(Path(__file__).resolve().parent)
 if _APP_DIR not in sys.path:
     sys.path.insert(0, _APP_DIR)
 
-from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSlot
+from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QAction, QColor, QGuiApplication, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from auto_updater import check_and_apply_update
 from config import APP_NAME, CAPTURE_INTERVAL_SEC
 from hotkey_listener import HotkeyListener
 from overlay_ui import BorderOverlayWindow, ExitTabWindow, InPlaceOverlayWindow
@@ -57,10 +60,14 @@ def _create_tray_icon() -> QIcon:
 class LiveTranslatorController(QObject):
     """Coordinates the hotkey listener, screen capture timer, overlays, and translation worker."""
 
+    update_ready = pyqtSignal()
+
     def __init__(self, app: QApplication):
         super().__init__(app)
         self._app = app
         self._active = False
+        self._pending_restart_update = False
+        self._update_checking = False
 
         self._inplace_overlay = InPlaceOverlayWindow()
         self._border_overlay = BorderOverlayWindow()
@@ -87,7 +94,50 @@ class LiveTranslatorController(QObject):
         # Preload NLLB-200 model silently after startup so first hotkey toggle is instant
         QTimer.singleShot(800, self._translator.warmup)
 
+        # Silent auto-update check on startup (3.5s) and every 6 hours while online
+        self.update_ready.connect(self._on_update_ready)
+        QTimer.singleShot(3500, self._trigger_update_check)
+        self._update_timer = QTimer(self)
+        self._update_timer.setInterval(6 * 3600 * 1000)
+        self._update_timer.timeout.connect(self._trigger_update_check)
+        self._update_timer.start()
+
         self._setup_tray()
+
+    def _trigger_update_check(self) -> None:
+        if self._update_checking or self._pending_restart_update:
+            return
+        self._update_checking = True
+
+        def _worker():
+            try:
+                if check_and_apply_update(Path(_APP_DIR)):
+                    self.update_ready.emit()
+            finally:
+                self._update_checking = False
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    @pyqtSlot()
+    def _on_update_ready(self) -> None:
+        if self._active:
+            self._pending_restart_update = True
+        else:
+            self._restart_with_new_version()
+
+    def _restart_with_new_version(self) -> None:
+        try:
+            exe = sys.executable
+            main_py = str(Path(__file__).resolve())
+            create_no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+            subprocess.Popen(
+                ["cmd.exe", "/c", f'ping 127.0.0.1 -n 3 >nul & start "" "{exe}" "{main_py}"'],
+                creationflags=create_no_window,
+                close_fds=True,
+            )
+        except Exception:
+            return
+        self.shutdown()
 
     @pyqtSlot()
     def _check_system_wake(self) -> None:
@@ -213,6 +263,9 @@ class LiveTranslatorController(QObject):
         self._inplace_overlay.hide()
         self._border_overlay.hide()
         self._exit_tab.hide()
+        if self._pending_restart_update:
+            self._pending_restart_update = False
+            QTimer.singleShot(150, self._restart_with_new_version)
 
     @pyqtSlot()
     def shutdown(self) -> None:
