@@ -13,15 +13,17 @@ _APP_DIR = str(Path(__file__).resolve().parent)
 if _APP_DIR not in sys.path:
     sys.path.insert(0, _APP_DIR)
 
-from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QObject, QRect, Qt, QTimer, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QAction, QColor, QGuiApplication, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from app_settings import apply_windows_startup, load_settings, save_settings
 from auto_updater import check_and_apply_update
 from config import APP_NAME, CAPTURE_INTERVAL_SEC
-from hotkey_listener import HotkeyListener
-from overlay_ui import BorderOverlayWindow, ExitTabWindow, InPlaceOverlayWindow
+from hotkey_listener import HOTKEY_LABELS, HotkeyListener
+from overlay_ui import BorderOverlayWindow, ExitTabWindow, InPlaceOverlayWindow, RegionSelectorWindow
 from screen_worker import ScreenTranslationWorker
+from settings_dialog import SettingsDialog
 from translator_client import TranslatorClient
 
 
@@ -69,6 +71,11 @@ class LiveTranslatorController(QObject):
         self._pending_restart_update = False
         self._update_checking = False
 
+        self._settings = load_settings()
+        self._active_region: QRect | None = None
+        self._region_selector: RegionSelectorWindow | None = None
+        self._settings_dialog: SettingsDialog | None = None
+
         self._inplace_overlay = InPlaceOverlayWindow()
         self._border_overlay = BorderOverlayWindow()
         self._exit_tab = ExitTabWindow()
@@ -86,10 +93,14 @@ class LiveTranslatorController(QObject):
         self._wake_watchdog.start()
 
         self._exit_tab.exit_requested.connect(self.deactivate)
+        self._exit_tab.region_toggled.connect(self._on_region_button_clicked)
+        self._exit_tab.settings_requested.connect(self._open_settings)
 
-        self._hotkey = HotkeyListener()
+        self._hotkey = HotkeyListener(hotkey_id=self._settings.get("hotkey", "rctrl+left"))
         self._hotkey.toggle_requested.connect(self.toggle)
         self._hotkey.start()
+
+        self._apply_visual_and_engine_settings()
 
         # Preload NLLB-200 model silently after startup so first hotkey toggle is instant
         QTimer.singleShot(800, self._translator.warmup)
@@ -153,14 +164,19 @@ class LiveTranslatorController(QObject):
 
     def _setup_tray(self) -> None:
         self._tray = QSystemTrayIcon(_create_tray_icon(), self)
-        self._tray.setToolTip("YosTranslate — לחץ Right Ctrl + Left Arrow להפעלה/כיבוי")
+        hk_lbl = HOTKEY_LABELS.get(self._settings.get("hotkey", "rctrl+left"), "Right Ctrl + ◄")
+        self._tray.setToolTip(f"YosTranslate — לחץ {hk_lbl} להפעלה/כיבוי")
 
         menu = QMenu()
         menu.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
-        self._toggle_action = QAction("הפעל תרגום חי (Right Ctrl + ◄)", menu)
+        self._toggle_action = QAction(f"הפעל תרגום חי ({hk_lbl})", menu)
         self._toggle_action.triggered.connect(self.toggle)
         menu.addAction(self._toggle_action)
+
+        settings_action = QAction("הגדרות...", menu)
+        settings_action.triggered.connect(self._open_settings)
+        menu.addAction(settings_action)
 
         guide_action = QAction("איך משתמשים? (מדריך מהיר)", menu)
         guide_action.triggered.connect(self._open_guide)
@@ -174,6 +190,129 @@ class LiveTranslatorController(QObject):
 
         self._tray.setContextMenu(menu)
         self._tray.show()
+
+    def _apply_visual_and_engine_settings(self) -> None:
+        self._border_overlay.set_border_style(
+            self._settings.get("border_mode", "rainbow"),
+            self._settings.get("border_color", "#00F5D4"),
+        )
+        self._inplace_overlay.set_match_bold(bool(self._settings.get("match_bold", True)))
+        self._translator.set_engine_mode(self._settings.get("engine_mode", "auto"))
+        self._hotkey.set_hotkey(self._settings.get("hotkey", "rctrl+left"))
+        if self._worker is not None:
+            self._worker.set_high_fps(bool(self._settings.get("high_fps_scroll", True)))
+        if hasattr(self, "_toggle_action"):
+            hk_lbl = HOTKEY_LABELS.get(self._settings.get("hotkey", "rctrl+left"), "Right Ctrl + ◄")
+            self._toggle_action.setText(
+                f"כבה תרגום חי ({hk_lbl})" if self._active else f"הפעל תרגום חי ({hk_lbl})"
+            )
+            self._tray.setToolTip(f"YosTranslate — לחץ {hk_lbl} להפעלה/כיבוי")
+
+    @pyqtSlot()
+    def _open_settings(self) -> None:
+        if self._settings_dialog is None:
+            self._settings_dialog = SettingsDialog(self._settings, has_google=self._translator.has_google)
+            self._settings_dialog.settings_changed.connect(self._on_settings_changed)
+            self._settings_dialog.clear_cache_requested.connect(self._on_clear_cache)
+        else:
+            self._settings_dialog.sync_settings(self._settings)
+        self._settings_dialog.show()
+        self._settings_dialog.raise_()
+        self._settings_dialog.activateWindow()
+
+    @pyqtSlot(dict)
+    def _on_settings_changed(self, new_settings: dict) -> None:
+        old_startup = bool(self._settings.get("auto_startup", True))
+        old_region_mode = bool(self._settings.get("region_mode", False))
+        self._settings = dict(new_settings)
+        save_settings(self._settings)
+        self._apply_visual_and_engine_settings()
+        if bool(self._settings.get("auto_startup", True)) != old_startup:
+            apply_windows_startup(bool(self._settings.get("auto_startup", True)))
+        if old_region_mode and not bool(self._settings.get("region_mode", False)) and self._active:
+            self._apply_active_region(None)
+
+    @pyqtSlot()
+    def _on_clear_cache(self) -> None:
+        self._translator.clear_cache()
+
+    @pyqtSlot()
+    def _on_region_button_clicked(self) -> None:
+        if bool(self._settings.get("region_mode", False)) and self._active_region is not None:
+            # Turn OFF custom region mode -> expand back to full screen immediately and persist
+            self._settings["region_mode"] = False
+            save_settings(self._settings)
+            if self._settings_dialog is not None:
+                self._settings_dialog.sync_settings(self._settings)
+            self._apply_active_region(None)
+        else:
+            # Open interactive region cropper
+            self._launch_region_selector(activating=False)
+
+    def _get_saved_qrect(self) -> QRect | None:
+        raw = self._settings.get("last_region")
+        if isinstance(raw, list) and len(raw) == 4:
+            return QRect(int(raw[0]), int(raw[1]), int(raw[2]), int(raw[3]))
+        return None
+
+    def _apply_active_region(self, rect: QRect | None) -> None:
+        self._active_region = QRect(rect) if rect is not None else None
+        self._border_overlay.set_target_rect(self._active_region)
+        self._inplace_overlay.set_clip_rect(self._active_region)
+        self._exit_tab.set_anchor_rect(self._active_region)
+        self._exit_tab.set_region_active(self._active_region is not None)
+        if self._worker is not None:
+            if self._active_region is not None:
+                screen = QGuiApplication.primaryScreen()
+                sg = screen.geometry() if screen else QRect(0, 0, 1920, 1080)
+                r = self._active_region
+                self._worker.set_region_logical((
+                    float(r.x() - sg.x()),
+                    float(r.y() - sg.y()),
+                    float(r.width()),
+                    float(r.height()),
+                ))
+            else:
+                self._worker.set_region_logical(None)
+
+    def _launch_region_selector(self, activating: bool) -> None:
+        if self._region_selector is not None:
+            self._region_selector.close()
+            self._region_selector.deleteLater()
+            self._region_selector = None
+
+        # Pause overlays temporarily so selector shows clean live desktop
+        if self._active:
+            self._inplace_overlay.hide()
+            self._border_overlay.hide()
+            self._exit_tab.hide()
+
+        sel = RegionSelectorWindow(initial_rect=self._get_saved_qrect())
+        self._region_selector = sel
+
+        def _on_ok(rect: QRect) -> None:
+            self._settings["region_mode"] = True
+            self._settings["last_region"] = [rect.x(), rect.y(), rect.width(), rect.height()]
+            save_settings(self._settings)
+            if self._settings_dialog is not None:
+                self._settings_dialog.sync_settings(self._settings)
+            if activating or not self._active:
+                self._start_active_session(rect)
+            else:
+                self._inplace_overlay.show()
+                self._border_overlay.show()
+                self._exit_tab.show()
+                self._apply_active_region(rect)
+
+        def _on_cancel() -> None:
+            if not activating and self._active:
+                self._inplace_overlay.show()
+                self._border_overlay.show()
+                self._exit_tab.show()
+
+        sel.region_confirmed.connect(_on_ok)
+        sel.region_cancelled.connect(_on_cancel)
+        sel.show()
 
     @pyqtSlot()
     def _open_guide(self) -> None:
@@ -207,6 +346,10 @@ class LiveTranslatorController(QObject):
 
     @pyqtSlot()
     def toggle(self) -> None:
+        if self._region_selector is not None and self._region_selector.isVisible():
+            self._region_selector.hide()
+            if not self._active:
+                return
         if self._active:
             self.deactivate()
         else:
@@ -216,15 +359,27 @@ class LiveTranslatorController(QObject):
     def activate(self) -> None:
         if self._active:
             return
+        if bool(self._settings.get("region_mode", False)):
+            self._launch_region_selector(activating=True)
+            return
+        self._start_active_session(region=None)
+
+    def _start_active_session(self, region: QRect | None) -> None:
+        if self._active:
+            return
         self._active = True
-        self._toggle_action.setText("כבה תרגום חי (Right Ctrl + ◄)")
+        hk_lbl = HOTKEY_LABELS.get(self._settings.get("hotkey", "rctrl+left"), "Right Ctrl + ◄")
+        self._toggle_action.setText(f"כבה תרגום חי ({hk_lbl})")
 
         self._inplace_overlay.clear_blocks()
+        self._worker = ScreenTranslationWorker(translator=self._translator, parent=self)
+        self._worker.set_high_fps(bool(self._settings.get("high_fps_scroll", True)))
+        self._apply_active_region(region)
+
         self._inplace_overlay.show()
         self._border_overlay.show()
         self._exit_tab.show()
 
-        self._worker = ScreenTranslationWorker(translator=self._translator, parent=self)
         self._worker.blocks_ready.connect(self._inplace_overlay.set_blocks)
         self._worker.capture_fallback_needed.connect(self._start_fallback_capture)
         self._worker.error_occurred.connect(self._log_worker_error)
@@ -251,7 +406,8 @@ class LiveTranslatorController(QObject):
             return
         self._active = False
         self._capture_timer.stop()
-        self._toggle_action.setText("הפעל תרגום חי (Right Ctrl + ◄)")
+        hk_lbl = HOTKEY_LABELS.get(self._settings.get("hotkey", "rctrl+left"), "Right Ctrl + ◄")
+        self._toggle_action.setText(f"הפעל תרגום חי ({hk_lbl})")
 
         if self._worker is not None:
             self._worker.stop()
@@ -263,6 +419,8 @@ class LiveTranslatorController(QObject):
         self._inplace_overlay.hide()
         self._border_overlay.hide()
         self._exit_tab.hide()
+        if self._region_selector is not None and self._region_selector.isVisible():
+            self._region_selector.hide()
         if self._pending_restart_update:
             self._pending_restart_update = False
             QTimer.singleShot(150, self._restart_with_new_version)

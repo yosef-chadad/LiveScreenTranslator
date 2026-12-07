@@ -3,7 +3,7 @@
 from pathlib import Path
 
 APP_NAME = "LiveScreenTranslator"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 BASE_DIR = Path(__file__).resolve().parent
 
 # Local NLLB-200 EN->HE neural model source (downloaded automatically on first run if missing)

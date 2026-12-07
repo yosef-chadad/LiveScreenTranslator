@@ -176,6 +176,19 @@ class ScreenTranslationWorker(QThread):
         self._api_pool = ThreadPoolExecutor(max_workers=2)
         self._ocr_future: Future | None = None
         self._ocr_started_at: float = 0.0
+        self._region_logical: tuple[float, float, float, float] | None = None
+        self._high_fps: bool = True
+
+    def set_region_logical(self, region: tuple[float, float, float, float] | None) -> None:
+        with self._state_lock:
+            self._region_logical = region
+            self._tracked_items = []
+            self._prev_bands = None
+        if self._running:
+            self.blocks_ready.emit([])
+
+    def set_high_fps(self, enabled: bool) -> None:
+        self._high_fps = bool(enabled)
 
     def submit_frame(self, frame) -> None:
         """Used when QScreen fallback capture pushes frames from the GUI thread."""
@@ -195,8 +208,20 @@ class ScreenTranslationWorker(QThread):
         self._api_pool.shutdown(wait=False, cancel_futures=True)
 
     @staticmethod
-    def _split_bands(luma_1x12: np.ndarray) -> dict[str, np.ndarray]:
+    def _split_bands(
+        luma_1x12: np.ndarray,
+        region_logical: tuple[float, float, float, float] | None = None,
+        scale: float = 1.0,
+    ) -> dict[str, np.ndarray]:
         h, w = luma_1x12.shape
+        if region_logical is not None:
+            rx, ry, rw, rh = region_logical
+            y0 = max(0, min(h - 4, int(round(ry * scale))))
+            y1 = max(y0 + 4, min(h, int(round((ry + rh) * scale))))
+            x0 = max(0, min(w - 4, int(round((rx * scale) / 12.0))))
+            x1 = max(x0 + 4, min(w, int(round(((rx + rw) * scale) / 12.0))))
+            sub = luma_1x12[y0:y1, x0:x1]
+            return {"left": sub[:0, :0], "main": sub}
         # Middle 64% vertically skips browser/window top tabs and bottom chat/taskbar bars
         y0, y1 = int(h * 0.15), int(h * 0.79)
         lx0, lx1 = int(w * 0.02), int(w * 0.27)
@@ -272,7 +297,21 @@ class ScreenTranslationWorker(QThread):
             if not self._running:
                 return
             pil_img = _frame_to_pil_rgba(frame)
-            ocr_blocks = self._ocr.recognize_blocks(pil_img, max_blocks=240)
+            with self._state_lock:
+                reg = self._region_logical
+            off_x = 0
+            off_y = 0
+            if reg is not None:
+                rx, ry, rw, rh = reg
+                px0 = max(0, min(pil_img.width - 10, int(round(rx * scale))))
+                py0 = max(0, min(pil_img.height - 10, int(round(ry * scale))))
+                px1 = max(px0 + 10, min(pil_img.width, int(round((rx + rw) * scale))))
+                py1 = max(py0 + 10, min(pil_img.height, int(round((ry + rh) * scale))))
+                sub_img = pil_img.crop((px0, py0, px1, py1))
+                ocr_blocks = self._ocr.recognize_blocks(sub_img, max_blocks=240)
+                off_x, off_y = px0, py0
+            else:
+                ocr_blocks = self._ocr.recognize_blocks(pil_img, max_blocks=240)
             if not self._running:
                 return
 
@@ -285,12 +324,18 @@ class ScreenTranslationWorker(QThread):
                     for band in ("left", "main")
                 }
                 for b in ocr_blocks:
-                    band = "left" if (b.x + b.width * 0.5) < split_x else "main"
-                    lx = b.x / scale
-                    ly = (b.y / scale) + extra_dy[band]
+                    bx = b.x + off_x
+                    by = b.y + off_y
+                    band = "main" if reg is not None else ("left" if (bx + b.width * 0.5) < split_x else "main")
+                    lx = bx / scale
+                    ly = (by / scale) + extra_dy[band]
                     lw = b.width / scale
                     lh = b.height / scale
-                    if ly + lh < 0 or ly > logical_h:
+                    if reg is not None:
+                        rx, ry, rw, rh = reg
+                        if (ly + lh) < ry or ly > (ry + rh):
+                            continue
+                    elif ly + lh < 0 or ly > logical_h:
                         continue
                     new_items.append(
                         _TrackedItem(
@@ -339,6 +384,8 @@ class ScreenTranslationWorker(QThread):
         for name in ("left", "main"):
             prev_b = self._prev_bands[name]
             curr_b = bands[name]
+            if prev_b.size == 0 and curr_b.size == 0:
+                continue
             if prev_b.shape != curr_b.shape:
                 cleared_bands.add(name)
                 any_changed = True
@@ -455,7 +502,9 @@ class ScreenTranslationWorker(QThread):
                     scale, logical_h = self._get_scale_and_height(w, h)
                     luma = _frame_to_luma_1x12(frame)
                     if float(np.max(luma)) > 2.0:
-                        bands = self._split_bands(luma)
+                        with self._state_lock:
+                            reg_now = self._region_logical
+                        bands = self._split_bands(luma, reg_now, scale)
                         needs_later, needs_now = self._apply_scroll_or_clear(
                             bands, scale, logical_h
                         )
@@ -492,8 +541,9 @@ class ScreenTranslationWorker(QThread):
                         )
 
                 if self._use_mss:
+                    active_iv = CAPTURE_ACTIVE_INTERVAL_SEC if self._high_fps else 0.045
                     target_interval = (
-                        CAPTURE_ACTIVE_INTERVAL_SEC
+                        active_iv
                         if now < active_until
                         else CAPTURE_IDLE_INTERVAL_SEC
                     )

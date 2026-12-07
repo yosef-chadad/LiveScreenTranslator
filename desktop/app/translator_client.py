@@ -28,6 +28,19 @@ class TranslatorClient:
         self._cache_path = _get_cache_path()
         self._cache: dict[str, str] = self._load_cache()
         self._local = LocalEnHeTranslator()
+        self._engine_mode = "offline_only"
+
+    @property
+    def has_google(self) -> bool:
+        return False
+
+    def set_engine_mode(self, mode: str) -> None:
+        self._engine_mode = "offline_only"
+
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._cache.clear()
+            self._save_cache()
 
     def warmup(self) -> None:
         self._local.warmup()

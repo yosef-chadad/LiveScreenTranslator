@@ -1,4 +1,4 @@
-"""Sleep-resilient global hotkey listener for Right Ctrl + Left Arrow."""
+"""Sleep-resilient configurable global hotkey listener."""
 
 import ctypes
 import time
@@ -7,7 +7,19 @@ from pynput import keyboard
 
 VK_RCONTROL = 0xA3
 VK_LCONTROL = 0xA2
+VK_CONTROL = 0x11
+VK_SHIFT = 0x10
+VK_MENU = 0x12
 VK_LEFT = 0x25
+VK_T = 0x54
+VK_F9 = 0x78
+
+HOTKEY_LABELS: dict[str, str] = {
+    "rctrl+left": "Right Ctrl + ◄",
+    "alt+t": "Alt + T",
+    "ctrl+shift+t": "Ctrl + Shift + T",
+    "f9": "F9",
+}
 
 
 def _is_vk_down(vk: int) -> bool:
@@ -16,15 +28,15 @@ def _is_vk_down(vk: int) -> bool:
 
 class HotkeyListener(QObject):
     """
-    Listens globally for Right Ctrl + Left Arrow and emits toggle_requested.
-    Combines pynput (for instant key-tap capture) with a sleep-proof Win32
-    GetAsyncKeyState watchdog that survives laptop lid close / sleep / wake.
+    Listens globally for the configured hotkey and emits toggle_requested.
+    Uses a sleep-proof Win32 GetAsyncKeyState timer plus pynput wakeup responsiveness.
     """
 
     toggle_requested = pyqtSignal()
 
-    def __init__(self, debounce_seconds: float = 0.4, parent=None):
+    def __init__(self, hotkey_id: str = "rctrl+left", debounce_seconds: float = 0.4, parent=None):
         super().__init__(parent)
+        self._hotkey_id = hotkey_id if hotkey_id in HOTKEY_LABELS else "rctrl+left"
         self._debounce_seconds = debounce_seconds
         self._last_trigger_time = 0.0
         self._combo_active = False
@@ -32,10 +44,14 @@ class HotkeyListener(QObject):
         self._running = False
         self._last_poll_time = time.monotonic()
 
-        # Win32 poll timer runs on the Qt event loop; never gets unhooked by Windows sleep/standby
         self._poll_timer = QTimer(self)
-        self._poll_timer.setInterval(35)
+        self._poll_timer.setInterval(30)
         self._poll_timer.timeout.connect(self._poll_win32_keys)
+
+    def set_hotkey(self, hotkey_id: str) -> None:
+        if hotkey_id in HOTKEY_LABELS:
+            self._hotkey_id = hotkey_id
+            self._combo_active = False
 
     def start(self) -> None:
         self._running = True
@@ -51,7 +67,6 @@ class HotkeyListener(QObject):
         self._stop_pynput()
 
     def restart_hook(self) -> None:
-        """Rebuilds the low-level keyboard hook (e.g. after laptop sleep/wake)."""
         if not self._running:
             return
         self._combo_active = False
@@ -79,6 +94,18 @@ class HotkeyListener(QObject):
                 pass
             self._listener = None
 
+    def _is_combo_pressed(self) -> bool:
+        hid = self._hotkey_id
+        if hid == "rctrl+left":
+            return _is_vk_down(VK_RCONTROL) and _is_vk_down(VK_LEFT) and not _is_vk_down(VK_LCONTROL)
+        if hid == "alt+t":
+            return _is_vk_down(VK_MENU) and _is_vk_down(VK_T) and not _is_vk_down(VK_CONTROL)
+        if hid == "ctrl+shift+t":
+            return _is_vk_down(VK_CONTROL) and _is_vk_down(VK_SHIFT) and _is_vk_down(VK_T)
+        if hid == "f9":
+            return _is_vk_down(VK_F9)
+        return False
+
     def _try_trigger(self) -> None:
         now = time.monotonic()
         if now - self._last_trigger_time >= self._debounce_seconds:
@@ -91,7 +118,6 @@ class HotkeyListener(QObject):
             return
 
         now = time.monotonic()
-        # Detect system sleep / lid-close resume (monotonic jump > 2.5s) and refresh hook
         if now - self._last_poll_time > 2.5:
             self._last_poll_time = now
             self.restart_hook()
@@ -101,28 +127,16 @@ class HotkeyListener(QObject):
         if self._listener is None or not self._listener.is_alive():
             self.restart_hook()
 
-        rctrl_down = _is_vk_down(VK_RCONTROL)
-        left_down = _is_vk_down(VK_LEFT)
-        lctrl_down = _is_vk_down(VK_LCONTROL)
-
-        if rctrl_down and left_down and not lctrl_down:
+        if self._is_combo_pressed():
             if not self._combo_active:
                 self._try_trigger()
         else:
             self._combo_active = False
 
     def _on_press(self, key) -> None:
-        if key not in (keyboard.Key.ctrl_r, keyboard.Key.left):
-            return
-
-        rctrl_down = _is_vk_down(VK_RCONTROL) or key == keyboard.Key.ctrl_r
-        left_down = _is_vk_down(VK_LEFT) or key == keyboard.Key.left
-        lctrl_down = _is_vk_down(VK_LCONTROL)
-
-        if rctrl_down and left_down and not lctrl_down and not self._combo_active:
+        if self._is_combo_pressed() and not self._combo_active:
             self._try_trigger()
 
     def _on_release(self, key) -> None:
-        if key in (keyboard.Key.ctrl_r, keyboard.Key.left):
-            if not (_is_vk_down(VK_RCONTROL) and _is_vk_down(VK_LEFT)):
-                self._combo_active = False
+        if not self._is_combo_pressed():
+            self._combo_active = False

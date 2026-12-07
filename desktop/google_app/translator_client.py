@@ -26,13 +26,27 @@ def _get_cache_path() -> Path:
 class TranslatorClient:
     """Translates screen text via Google Translate (0ms glossary + disk cache + local NLLB fallback)."""
 
-    def __init__(self, max_cache_size: int = 8000):
+    def __init__(self, max_cache_size: int = 8000, engine_mode: str = "auto"):
         self._lock = threading.Lock()
         self._max_cache_size = max_cache_size
         self._cache_path = _get_cache_path()
         self._cache: dict[str, str] = self._load_cache()
         self._local = LocalEnHeTranslator()
         self._google = GoogleTranslator()
+        self._engine_mode = engine_mode if engine_mode in ("auto", "online_only", "offline_only") else "auto"
+
+    @property
+    def has_google(self) -> bool:
+        return True
+
+    def set_engine_mode(self, mode: str) -> None:
+        if mode in ("auto", "online_only", "offline_only"):
+            self._engine_mode = mode
+
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._cache.clear()
+            self._save_cache()
 
     def warmup(self) -> None:
         """Pre-warms Google Translate keep-alive socket in background (zero local model RAM)."""
@@ -126,19 +140,23 @@ class TranslatorClient:
             if should_cancel is not None and should_cancel():
                 return {}
 
+            mode = self._engine_mode
             google_res: dict[str, str] = {}
             online_ok = False
-            try:
-                google_res, online_ok = self._google.translate_batch_with_status(batch, timeout=5.0)
-            except Exception as exc:
-                logger.warning("Google batch error: %s", exc)
 
-            if google_res:
-                self._put_many(list(google_res.items()), persist=True)
+            if mode != "offline_only":
+                try:
+                    google_res, online_ok = self._google.translate_batch_with_status(batch, timeout=5.0)
+                except Exception as exc:
+                    logger.warning("Google batch error: %s", exc)
 
-            # Only fall back to local NLLB if Google failed/cooled-down (not for untranslatable brand names)
+                if google_res:
+                    self._put_many(list(google_res.items()), persist=True)
+
+            # Fallback to local NLLB when mode=="offline_only", or mode=="auto" when online failed
             local_res: dict[str, str] = {}
-            if not online_ok and (should_cancel is None or not should_cancel()):
+            need_local = (mode == "offline_only") or (mode == "auto" and not online_ok)
+            if need_local and (should_cancel is None or not should_cancel()):
                 remaining = [t for t in batch if t not in google_res]
                 if remaining:
                     try:
