@@ -675,17 +675,20 @@ kbd {
 .arc-pill-tag {
   font-weight: 500;
   color: #cbd5e1;
+  min-width: 0;
+  flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .arc-pill-size {
-  margin-inline-start: auto;
+  margin-inline-start: 4px;
   font-family: "IBM Plex Mono", monospace;
   font-size: 11.5px;
   color: #9ae6df;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .arc-pill-title {
@@ -1894,7 +1897,28 @@ kbd {
 
   .arc-download-pill {
     transform: none !important;
-    padding: 11px 12px;
+    padding: 11px 11px;
+    height: 100%;
+    align-content: space-between;
+  }
+
+  .arc-pill-head {
+    gap: 5px;
+    font-size: 10.5px;
+  }
+
+  .arc-pill-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .arc-pill-size {
+    font-size: 10.5px;
+  }
+
+  .arc-pill-title {
+    font-size: 12.8px;
   }
 
   .download-grid {
